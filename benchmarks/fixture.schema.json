@@ -1,0 +1,418 @@
+{
+  "$defs": {
+    "FixtureCase": {
+      "additionalProperties": false,
+      "properties": {
+        "family": {
+          "pattern": "^[a-z][a-z0-9-]{0,63}$",
+          "title": "Family",
+          "type": "string"
+        },
+        "id": {
+          "pattern": "^[a-z][a-z0-9-]{0,63}$",
+          "title": "Id",
+          "type": "string"
+        },
+        "origin": {
+          "enum": [
+            "synthetic",
+            "natural"
+          ],
+          "title": "Origin",
+          "type": "string"
+        },
+        "sources": {
+          "items": {
+            "$ref": "#/$defs/Source"
+          },
+          "maxItems": 30,
+          "minItems": 1,
+          "title": "Sources",
+          "type": "array"
+        },
+        "split": {
+          "enum": [
+            "development",
+            "held_out"
+          ],
+          "title": "Split",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "family",
+        "split",
+        "origin",
+        "sources"
+      ],
+      "title": "FixtureCase",
+      "type": "object"
+    },
+    "GoldEvent": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "pattern": "^[a-z][a-z0-9-]{0,63}$",
+          "title": "Id",
+          "type": "string"
+        },
+        "modality": {
+          "$ref": "#/$defs/Modality"
+        },
+        "polarity": {
+          "$ref": "#/$defs/Polarity"
+        },
+        "predicate": {
+          "pattern": "^[A-Z][A-Z0-9_]{0,63}$",
+          "title": "Predicate",
+          "type": "string"
+        },
+        "quote": {
+          "maxLength": 16000,
+          "minLength": 1,
+          "title": "Quote",
+          "type": "string"
+        },
+        "roles": {
+          "items": {
+            "$ref": "#/$defs/Role"
+          },
+          "title": "Roles",
+          "type": "array"
+        },
+        "status": {
+          "default": "scored",
+          "enum": [
+            "scored",
+            "unresolved"
+          ],
+          "title": "Status",
+          "type": "string"
+        },
+        "time": {
+          "items": {
+            "$ref": "#/$defs/Time"
+          },
+          "title": "Time",
+          "type": "array"
+        }
+      },
+      "required": [
+        "id",
+        "predicate",
+        "quote",
+        "roles",
+        "time",
+        "polarity",
+        "modality"
+      ],
+      "title": "GoldEvent",
+      "type": "object"
+    },
+    "IdentityMention": {
+      "additionalProperties": false,
+      "properties": {
+        "quote": {
+          "maxLength": 16000,
+          "minLength": 1,
+          "title": "Quote",
+          "type": "string"
+        },
+        "referent": {
+          "pattern": "^[a-z][a-z0-9-]{0,63}$",
+          "title": "Referent",
+          "type": "string"
+        }
+      },
+      "required": [
+        "referent",
+        "quote"
+      ],
+      "title": "IdentityMention",
+      "type": "object"
+    },
+    "Modality": {
+      "enum": [
+        "ASSERTED",
+        "POSSIBLE",
+        "ALLEGED",
+        "CONDITIONAL",
+        "UNKNOWN"
+      ],
+      "title": "Modality",
+      "type": "string"
+    },
+    "Polarity": {
+      "enum": [
+        "AFFIRMED",
+        "NEGATED",
+        "UNKNOWN"
+      ],
+      "title": "Polarity",
+      "type": "string"
+    },
+    "Provenance": {
+      "additionalProperties": false,
+      "properties": {
+        "accessed": {
+          "format": "date",
+          "title": "Accessed",
+          "type": "string"
+        },
+        "publisher": {
+          "maxLength": 16000,
+          "minLength": 1,
+          "title": "Publisher",
+          "type": "string"
+        },
+        "rights_basis": {
+          "maxLength": 16000,
+          "minLength": 1,
+          "title": "Rights Basis",
+          "type": "string"
+        },
+        "rights_url": {
+          "pattern": "^https://[^\\s]+$",
+          "title": "Rights Url",
+          "type": "string"
+        },
+        "source_url": {
+          "pattern": "^https://[^\\s]+$",
+          "title": "Source Url",
+          "type": "string"
+        }
+      },
+      "required": [
+        "publisher",
+        "source_url",
+        "rights_basis",
+        "rights_url",
+        "accessed"
+      ],
+      "title": "Provenance",
+      "type": "object"
+    },
+    "Role": {
+      "additionalProperties": false,
+      "properties": {
+        "role": {
+          "pattern": "^[a-z][a-z0-9-]{0,63}$",
+          "title": "Role",
+          "type": "string"
+        },
+        "text": {
+          "maxLength": 16000,
+          "minLength": 1,
+          "title": "Text",
+          "type": "string"
+        }
+      },
+      "required": [
+        "role",
+        "text"
+      ],
+      "title": "Role",
+      "type": "object"
+    },
+    "Source": {
+      "additionalProperties": false,
+      "properties": {
+        "control": {
+          "anyOf": [
+            {
+              "enum": [
+                "no_events",
+                "header_only",
+                "unprocessed"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Control"
+        },
+        "events": {
+          "items": {
+            "$ref": "#/$defs/GoldEvent"
+          },
+          "maxItems": 80,
+          "title": "Events",
+          "type": "array"
+        },
+        "forbidden_predicates": {
+          "default": [],
+          "items": {
+            "pattern": "^[A-Z][A-Z0-9_]{0,63}$",
+            "type": "string"
+          },
+          "title": "Forbidden Predicates",
+          "type": "array"
+        },
+        "format": {
+          "enum": [
+            "txt",
+            "md",
+            "eml",
+            "pdf",
+            "docx",
+            "dat"
+          ],
+          "title": "Format",
+          "type": "string"
+        },
+        "id": {
+          "pattern": "^[a-z][a-z0-9-]{0,63}$",
+          "title": "Id",
+          "type": "string"
+        },
+        "identities": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/IdentityMention"
+          },
+          "title": "Identities",
+          "type": "array"
+        },
+        "provenance": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Provenance"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "text": {
+          "maxLength": 16000,
+          "minLength": 1,
+          "title": "Text",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "format",
+        "text",
+        "events"
+      ],
+      "title": "Source",
+      "type": "object"
+    },
+    "TemporalPrecision": {
+      "enum": [
+        "INSTANT",
+        "DAY",
+        "MONTH",
+        "YEAR",
+        "RANGE",
+        "UNRESOLVED"
+      ],
+      "title": "TemporalPrecision",
+      "type": "string"
+    },
+    "Time": {
+      "additionalProperties": false,
+      "properties": {
+        "end": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "End"
+        },
+        "precision": {
+          "$ref": "#/$defs/TemporalPrecision"
+        },
+        "start": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Start"
+        },
+        "timezone": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Timezone"
+        }
+      },
+      "required": [
+        "precision"
+      ],
+      "title": "Time",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "annotation_status": {
+      "enum": [
+        "proposed",
+        "reviewed"
+      ],
+      "title": "Annotation Status",
+      "type": "string"
+    },
+    "cases": {
+      "items": {
+        "$ref": "#/$defs/FixtureCase"
+      },
+      "maxItems": 100,
+      "minItems": 1,
+      "title": "Cases",
+      "type": "array"
+    },
+    "dataset_version": {
+      "maxLength": 16000,
+      "minLength": 1,
+      "title": "Dataset Version",
+      "type": "string"
+    },
+    "omissions": {
+      "items": {
+        "maxLength": 16000,
+        "minLength": 1,
+        "type": "string"
+      },
+      "title": "Omissions",
+      "type": "array"
+    },
+    "schema_version": {
+      "const": "1",
+      "title": "Schema Version",
+      "type": "string"
+    }
+  },
+  "required": [
+    "schema_version",
+    "dataset_version",
+    "annotation_status",
+    "omissions",
+    "cases"
+  ],
+  "title": "Dataset",
+  "type": "object"
+}

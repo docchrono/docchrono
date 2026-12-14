@@ -137,6 +137,8 @@ class ExtractionEngine:
                     span.id,
                     candidate.entity_type,
                     normalized_text,
+                    candidate.issuer,
+                    sorted(candidate.identity_attributes),
                     origin.extractor.name,
                     origin.extractor.version,
                 ),
@@ -146,6 +148,8 @@ class ExtractionEngine:
                     candidate.normalized_start : candidate.normalized_end
                 ],
                 normalized_text=normalized_text,
+                issuer=candidate.issuer,
+                identity_attributes=tuple(sorted(candidate.identity_attributes)),
                 extractor_name=origin.extractor.name,
                 extractor_version=origin.extractor.version,
                 score=candidate.score,
@@ -265,7 +269,16 @@ class ExtractionEngine:
                 deferred_claims.append(claim.id)
                 review_items.append(self._review_for_claim(claim, deferred=True))
 
+        abstentions: set[str] = set()
+        for item in adapter_batches:
+            for start, end in item.batch.abstentions:
+                if not 0 <= start < end <= len(item.document.normalized_text):
+                    raise AdapterContractError("abstention span outside document")
+                span = self._evidence(item.document, start, end)
+                evidence[span.id] = span
+                abstentions.add(span.id)
         return ExtractionResult(
+            abstention_span_ids=tuple(sorted(abstentions)),
             evidence_spans=tuple(sorted(evidence.values(), key=lambda item: item.id)),
             mentions=tuple(mentions),
             temporal_expressions=tuple(temporals),
@@ -431,12 +444,22 @@ class ExtractionEngine:
             candidate.normalized_end,
             candidate.entity_type,
             normalized,
+            candidate.issuer,
+            tuple(sorted(candidate.identity_attributes)),
         )
 
     @staticmethod
     def _evidence(document: Document, start: int, end: int) -> EvidenceSpan:
         raw_start = document.normalized_to_raw[start]
         raw_end = document.normalized_to_raw[end]
+        return ExtractionEngine.raw_evidence(document, raw_start, raw_end).model_copy(
+            update={"normalized_start": start, "normalized_end": end}
+        )
+
+    @staticmethod
+    def raw_evidence(document: Document, raw_start: int, raw_end: int) -> EvidenceSpan:
+        if not 0 <= raw_start < raw_end <= len(document.raw_text):
+            raise AdapterContractError("evidence requires a nonempty range inside the source")
         segment = ExtractionEngine._best_segment(document.segments, raw_start, raw_end)
         quote = document.raw_text[raw_start:raw_end]
         return EvidenceSpan(
@@ -444,8 +467,6 @@ class ExtractionEngine:
             document_id=document.id,
             raw_start=raw_start,
             raw_end=raw_end,
-            normalized_start=start,
-            normalized_end=end,
             quote=quote,
             page=segment.page if segment else None,
             paragraph=segment.paragraph if segment else None,

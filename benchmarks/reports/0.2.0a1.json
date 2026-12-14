@@ -1,0 +1,2792 @@
+{
+  "annotation_status": "proposed",
+  "cases": [
+    {
+      "case": "lantern-grant",
+      "errors": [
+        {
+          "event": "event-1",
+          "kind": "missed_event",
+          "predicate": "APPROVED",
+          "source": "panel-decision"
+        },
+        {
+          "event": "event-1",
+          "kind": "missed_event",
+          "predicate": "SUBMITTED",
+          "source": "handover"
+        }
+      ],
+      "family": "lantern-grant",
+      "metrics": {
+        "attributes_on_relaxed_matches": {
+          "modality": {
+            "ASSERTED": {
+              "count": 4,
+              "rate": 1.0,
+              "total": 4
+            }
+          },
+          "polarity": {
+            "AFFIRMED": {
+              "count": 3,
+              "rate": 1.0,
+              "total": 3
+            },
+            "NEGATED": {
+              "count": 1,
+              "rate": 1.0,
+              "total": 1
+            }
+          },
+          "roles": {
+            "all": {
+              "count": 4,
+              "rate": 1.0,
+              "total": 4
+            }
+          },
+          "time": {
+            "DAY": {
+              "count": 2,
+              "rate": 1.0,
+              "total": 2
+            },
+            "all": {
+              "count": 4,
+              "rate": 1.0,
+              "total": 4
+            },
+            "undated": {
+              "count": 2,
+              "rate": 1.0,
+              "total": 2
+            }
+          }
+        },
+        "controls": {
+          "failed_negative": 0,
+          "negative": 2,
+          "unexpected_full": 0,
+          "unprocessed": 0,
+          "unprocessed_negative": 0
+        },
+        "documents": {
+          "failed": 0,
+          "full": 8,
+          "partial": 0,
+          "unsupported": 0
+        },
+        "events": {
+          "relaxed": {
+            "precision": {
+              "count": 4,
+              "rate": 1.0,
+              "total": 4
+            },
+            "recall": {
+              "count": 4,
+              "rate": 0.666667,
+              "total": 6
+            }
+          },
+          "strict": {
+            "precision": {
+              "count": 3,
+              "rate": 0.75,
+              "total": 4
+            },
+            "recall": {
+              "count": 3,
+              "rate": 0.5,
+              "total": 6
+            }
+          }
+        },
+        "evidence_integrity": {
+          "count": 27,
+          "rate": 1.0,
+          "total": 27
+        },
+        "identity": {
+          "distinct_pairs": 0,
+          "false_merge": {
+            "count": 0,
+            "rate": null,
+            "total": 0
+          },
+          "false_split": {
+            "count": 0,
+            "rate": null,
+            "total": 0
+          },
+          "labeled_mentions": 0,
+          "mapped_mentions": 0,
+          "mixed_clusters": 0,
+          "same_pairs": 0
+        },
+        "unresolved_event_labels": 0,
+        "unscored_proposals": 0
+      },
+      "origin": "synthetic",
+      "split": "development"
+    },
+    {
+      "case": "tidegate-repair",
+      "errors": [
+        {
+          "codes": [
+            "UNSUPPORTED_FORMAT"
+          ],
+          "completed_stage": null,
+          "kind": "document_processing",
+          "source": "external-ledger",
+          "status": "unsupported"
+        },
+        {
+          "event": "event-1",
+          "kind": "missed_event",
+          "predicate": "SIGNED",
+          "source": "change-order"
+        },
+        {
+          "event": "event-1",
+          "kind": "missed_event",
+          "predicate": "INSPECTED",
+          "source": "inspection"
+        },
+        {
+          "event": "event-1",
+          "kind": "missed_event",
+          "predicate": "CLOSED",
+          "source": "weather-memo"
+        },
+        {
+          "event": "event-1",
+          "kind": "missed_event",
+          "predicate": "STARTED",
+          "source": "repair-diary"
+        },
+        {
+          "event": "event-2",
+          "kind": "missed_event",
+          "predicate": "TESTED",
+          "source": "repair-diary"
+        },
+        {
+          "event": "event-1",
+          "kind": "missed_event",
+          "predicate": "PAID",
+          "source": "external-ledger"
+        }
+      ],
+      "family": "tidegate-repair",
+      "metrics": {
+        "attributes_on_relaxed_matches": {
+          "modality": {
+            "ASSERTED": {
+              "count": 2,
+              "rate": 1.0,
+              "total": 2
+            }
+          },
+          "polarity": {
+            "AFFIRMED": {
+              "count": 1,
+              "rate": 1.0,
+              "total": 1
+            },
+            "NEGATED": {
+              "count": 1,
+              "rate": 1.0,
+              "total": 1
+            }
+          },
+          "roles": {
+            "all": {
+              "count": 2,
+              "rate": 1.0,
+              "total": 2
+            }
+          },
+          "time": {
+            "DAY": {
+              "count": 1,
+              "rate": 1.0,
+              "total": 1
+            },
+            "all": {
+              "count": 2,
+              "rate": 1.0,
+              "total": 2
+            },
+            "undated": {
+              "count": 1,
+              "rate": 1.0,
+              "total": 1
+            }
+          }
+        },
+        "controls": {
+          "failed_negative": 0,
+          "negative": 1,
+          "unexpected_full": 0,
+          "unprocessed": 1,
+          "unprocessed_negative": 0
+        },
+        "documents": {
+          "failed": 0,
+          "full": 7,
+          "partial": 0,
+          "unsupported": 1
+        },
+        "events": {
+          "relaxed": {
+            "precision": {
+              "count": 2,
+              "rate": 1.0,
+              "total": 2
+            },
+            "recall": {
+              "count": 2,
+              "rate": 0.25,
+              "total": 8
+            }
+          },
+          "strict": {
+            "precision": {
+              "count": 2,
+              "rate": 1.0,
+              "total": 2
+            },
+            "recall": {
+              "count": 2,
+              "rate": 0.25,
+              "total": 8
+            }
+          }
+        },
+        "evidence_integrity": {
+          "count": 14,
+          "rate": 1.0,
+          "total": 14
+        },
+        "identity": {
+          "distinct_pairs": 0,
+          "false_merge": {
+            "count": 0,
+            "rate": null,
+            "total": 0
+          },
+          "false_split": {
+            "count": 0,
+            "rate": null,
+            "total": 0
+          },
+          "labeled_mentions": 0,
+          "mapped_mentions": 0,
+          "mixed_clusters": 0,
+          "same_pairs": 0
+        },
+        "unresolved_event_labels": 0,
+        "unscored_proposals": 0
+      },
+      "origin": "synthetic",
+      "split": "development"
+    },
+    {
+      "case": "glasshouse-loan",
+      "errors": [
+        {
+          "attributes": [
+            "time"
+          ],
+          "event": "event-1",
+          "kind": "event_attribute_mismatch",
+          "source": "loan-agreement"
+        },
+        {
+          "event": "event-1",
+          "kind": "missed_event",
+          "predicate": "PAID",
+          "source": "insurance"
+        },
+        {
+          "event": "event-1",
+          "kind": "missed_event",
+          "predicate": "ARRIVED",
+          "source": "arrival"
+        },
+        {
+          "event": "event-1",
+          "kind": "missed_event",
+          "predicate": "NOTIFIED",
+          "source": "warning"
+        }
+      ],
+      "family": "glasshouse-loan",
+      "metrics": {
+        "attributes_on_relaxed_matches": {
+          "modality": {
+            "ASSERTED": {
+              "count": 3,
+              "rate": 1.0,
+              "total": 3
+            }
+          },
+          "polarity": {
+            "AFFIRMED": {
+              "count": 3,
+              "rate": 1.0,
+              "total": 3
+            }
+          },
+          "roles": {
+            "all": {
+              "count": 3,
+              "rate": 1.0,
+              "total": 3
+            }
+          },
+          "time": {
+            "DAY": {
+              "count": 1,
+              "rate": 0.5,
+              "total": 2
+            },
+            "all": {
+              "count": 2,
+              "rate": 0.666667,
+              "total": 3
+            },
+            "undated": {
+              "count": 1,
+              "rate": 1.0,
+              "total": 1
+            }
+          }
+        },
+        "controls": {
+          "failed_negative": 0,
+          "negative": 2,
+          "unexpected_full": 0,
+          "unprocessed": 0,
+          "unprocessed_negative": 0
+        },
+        "documents": {
+          "failed": 0,
+          "full": 8,
+          "partial": 0,
+          "unsupported": 0
+        },
+        "events": {
+          "relaxed": {
+            "precision": {
+              "count": 3,
+              "rate": 1.0,
+              "total": 3
+            },
+            "recall": {
+              "count": 3,
+              "rate": 0.5,
+              "total": 6
+            }
+          },
+          "strict": {
+            "precision": {
+              "count": 3,
+              "rate": 1.0,
+              "total": 3
+            },
+            "recall": {
+              "count": 3,
+              "rate": 0.5,
+              "total": 6
+            }
+          }
+        },
+        "evidence_integrity": {
+          "count": 21,
+          "rate": 1.0,
+          "total": 21
+        },
+        "identity": {
+          "distinct_pairs": 0,
+          "false_merge": {
+            "count": 0,
+            "rate": null,
+            "total": 0
+          },
+          "false_split": {
+            "count": 0,
+            "rate": null,
+            "total": 0
+          },
+          "labeled_mentions": 0,
+          "mapped_mentions": 0,
+          "mixed_clusters": 0,
+          "same_pairs": 0
+        },
+        "unresolved_event_labels": 0,
+        "unscored_proposals": 0
+      },
+      "origin": "synthetic",
+      "split": "held_out"
+    },
+    {
+      "case": "brookside-audit",
+      "errors": [
+        {
+          "event": "event-1",
+          "kind": "missed_event",
+          "predicate": "REJECTED",
+          "source": "hold-order"
+        },
+        {
+          "event": "event-1",
+          "kind": "missed_event",
+          "predicate": "APPROVED",
+          "source": "conditional"
+        }
+      ],
+      "family": "brookside-audit",
+      "metrics": {
+        "attributes_on_relaxed_matches": {
+          "modality": {
+            "ALLEGED": {
+              "count": 1,
+              "rate": 1.0,
+              "total": 1
+            },
+            "ASSERTED": {
+              "count": 3,
+              "rate": 1.0,
+              "total": 3
+            }
+          },
+          "polarity": {
+            "AFFIRMED": {
+              "count": 4,
+              "rate": 1.0,
+              "total": 4
+            }
+          },
+          "roles": {
+            "all": {
+              "count": 4,
+              "rate": 1.0,
+              "total": 4
+            }
+          },
+          "time": {
+            "DAY": {
+              "count": 2,
+              "rate": 1.0,
+              "total": 2
+            },
+            "UNRESOLVED": {
+              "count": 1,
+              "rate": 1.0,
+              "total": 1
+            },
+            "all": {
+              "count": 4,
+              "rate": 1.0,
+              "total": 4
+            },
+            "undated": {
+              "count": 1,
+              "rate": 1.0,
+              "total": 1
+            }
+          }
+        },
+        "controls": {
+          "failed_negative": 0,
+          "negative": 2,
+          "unexpected_full": 0,
+          "unprocessed": 0,
+          "unprocessed_negative": 0
+        },
+        "documents": {
+          "failed": 0,
+          "full": 8,
+          "partial": 0,
+          "unsupported": 0
+        },
+        "events": {
+          "relaxed": {
+            "precision": {
+              "count": 4,
+              "rate": 1.0,
+              "total": 4
+            },
+            "recall": {
+              "count": 4,
+              "rate": 0.666667,
+              "total": 6
+            }
+          },
+          "strict": {
+            "precision": {
+              "count": 4,
+              "rate": 1.0,
+              "total": 4
+            },
+            "recall": {
+              "count": 4,
+              "rate": 0.666667,
+              "total": 6
+            }
+          }
+        },
+        "evidence_integrity": {
+          "count": 17,
+          "rate": 1.0,
+          "total": 17
+        },
+        "identity": {
+          "distinct_pairs": 0,
+          "false_merge": {
+            "count": 0,
+            "rate": null,
+            "total": 0
+          },
+          "false_split": {
+            "count": 0,
+            "rate": null,
+            "total": 0
+          },
+          "labeled_mentions": 0,
+          "mapped_mentions": 0,
+          "mixed_clusters": 0,
+          "same_pairs": 0
+        },
+        "unresolved_event_labels": 0,
+        "unscored_proposals": 0
+      },
+      "origin": "synthetic",
+      "split": "development"
+    },
+    {
+      "case": "aster-course",
+      "errors": [
+        {
+          "event": "event-1",
+          "kind": "unresolved_label",
+          "source": "coach-log"
+        },
+        {
+          "event": "event-1",
+          "kind": "missed_event",
+          "predicate": "CANCELLED",
+          "source": "room-note"
+        },
+        {
+          "event": "event-1",
+          "kind": "missed_event",
+          "predicate": "MET",
+          "source": "attendance"
+        },
+        {
+          "event": "event-1",
+          "kind": "missed_event",
+          "predicate": "REJECTED",
+          "source": "appeal"
+        }
+      ],
+      "family": "aster-course",
+      "metrics": {
+        "attributes_on_relaxed_matches": {
+          "modality": {
+            "ASSERTED": {
+              "count": 2,
+              "rate": 1.0,
+              "total": 2
+            },
+            "POSSIBLE": {
+              "count": 1,
+              "rate": 1.0,
+              "total": 1
+            }
+          },
+          "polarity": {
+            "AFFIRMED": {
+              "count": 3,
+              "rate": 1.0,
+              "total": 3
+            }
+          },
+          "roles": {
+            "all": {
+              "count": 3,
+              "rate": 1.0,
+              "total": 3
+            }
+          },
+          "time": {
+            "DAY": {
+              "count": 2,
+              "rate": 1.0,
+              "total": 2
+            },
+            "all": {
+              "count": 3,
+              "rate": 1.0,
+              "total": 3
+            },
+            "undated": {
+              "count": 1,
+              "rate": 1.0,
+              "total": 1
+            }
+          }
+        },
+        "controls": {
+          "failed_negative": 0,
+          "negative": 1,
+          "unexpected_full": 0,
+          "unprocessed": 0,
+          "unprocessed_negative": 0
+        },
+        "documents": {
+          "failed": 0,
+          "full": 8,
+          "partial": 0,
+          "unsupported": 0
+        },
+        "events": {
+          "relaxed": {
+            "precision": {
+              "count": 3,
+              "rate": 1.0,
+              "total": 3
+            },
+            "recall": {
+              "count": 3,
+              "rate": 0.5,
+              "total": 6
+            }
+          },
+          "strict": {
+            "precision": {
+              "count": 3,
+              "rate": 1.0,
+              "total": 3
+            },
+            "recall": {
+              "count": 3,
+              "rate": 0.5,
+              "total": 6
+            }
+          }
+        },
+        "evidence_integrity": {
+          "count": 18,
+          "rate": 1.0,
+          "total": 18
+        },
+        "identity": {
+          "distinct_pairs": 0,
+          "false_merge": {
+            "count": 0,
+            "rate": null,
+            "total": 0
+          },
+          "false_split": {
+            "count": 0,
+            "rate": null,
+            "total": 0
+          },
+          "labeled_mentions": 0,
+          "mapped_mentions": 0,
+          "mixed_clusters": 0,
+          "same_pairs": 0
+        },
+        "unresolved_event_labels": 1,
+        "unscored_proposals": 0
+      },
+      "origin": "synthetic",
+      "split": "held_out"
+    },
+    {
+      "case": "reed-mill-lease",
+      "errors": [
+        {
+          "event": "event-1",
+          "kind": "missed_event",
+          "predicate": "SIGNED",
+          "source": "amendment"
+        }
+      ],
+      "family": "reed-mill-lease",
+      "metrics": {
+        "attributes_on_relaxed_matches": {
+          "modality": {
+            "ASSERTED": {
+              "count": 5,
+              "rate": 1.0,
+              "total": 5
+            }
+          },
+          "polarity": {
+            "AFFIRMED": {
+              "count": 4,
+              "rate": 1.0,
+              "total": 4
+            },
+            "NEGATED": {
+              "count": 1,
+              "rate": 1.0,
+              "total": 1
+            }
+          },
+          "roles": {
+            "all": {
+              "count": 5,
+              "rate": 1.0,
+              "total": 5
+            }
+          },
+          "time": {
+            "DAY": {
+              "count": 2,
+              "rate": 1.0,
+              "total": 2
+            },
+            "all": {
+              "count": 5,
+              "rate": 1.0,
+              "total": 5
+            },
+            "undated": {
+              "count": 3,
+              "rate": 1.0,
+              "total": 3
+            }
+          }
+        },
+        "controls": {
+          "failed_negative": 0,
+          "negative": 2,
+          "unexpected_full": 0,
+          "unprocessed": 0,
+          "unprocessed_negative": 0
+        },
+        "documents": {
+          "failed": 0,
+          "full": 8,
+          "partial": 0,
+          "unsupported": 0
+        },
+        "events": {
+          "relaxed": {
+            "precision": {
+              "count": 5,
+              "rate": 1.0,
+              "total": 5
+            },
+            "recall": {
+              "count": 5,
+              "rate": 0.833333,
+              "total": 6
+            }
+          },
+          "strict": {
+            "precision": {
+              "count": 5,
+              "rate": 1.0,
+              "total": 5
+            },
+            "recall": {
+              "count": 5,
+              "rate": 0.833333,
+              "total": 6
+            }
+          }
+        },
+        "evidence_integrity": {
+          "count": 16,
+          "rate": 1.0,
+          "total": 16
+        },
+        "identity": {
+          "distinct_pairs": 4,
+          "false_merge": {
+            "count": 0,
+            "rate": 0.0,
+            "total": 4
+          },
+          "false_split": {
+            "count": 2,
+            "rate": 1.0,
+            "total": 2
+          },
+          "labeled_mentions": 4,
+          "mapped_mentions": 4,
+          "mixed_clusters": 0,
+          "same_pairs": 2
+        },
+        "unresolved_event_labels": 0,
+        "unscored_proposals": 0
+      },
+      "origin": "synthetic",
+      "split": "development"
+    },
+    {
+      "case": "alder-trail",
+      "errors": [
+        {
+          "codes": [
+            "MALFORMED"
+          ],
+          "completed_stage": null,
+          "kind": "document_processing",
+          "source": "broken-map",
+          "status": "failed"
+        },
+        {
+          "attributes": [
+            "roles"
+          ],
+          "event": "event-1",
+          "kind": "event_attribute_mismatch",
+          "source": "permit"
+        },
+        {
+          "attributes": [
+            "roles"
+          ],
+          "event": "event-1",
+          "kind": "event_attribute_mismatch",
+          "source": "printed-register"
+        },
+        {
+          "event": "event-1",
+          "kind": "missed_event",
+          "predicate": "CLOSED",
+          "source": "notice"
+        },
+        {
+          "event": "event-1",
+          "kind": "missed_event",
+          "predicate": "PURCHASED",
+          "source": "supply-receipt"
+        },
+        {
+          "event": "event-1",
+          "kind": "missed_event",
+          "predicate": "REOPENED",
+          "source": "reopening"
+        }
+      ],
+      "family": "alder-trail",
+      "metrics": {
+        "attributes_on_relaxed_matches": {
+          "modality": {
+            "ASSERTED": {
+              "count": 3,
+              "rate": 1.0,
+              "total": 3
+            }
+          },
+          "polarity": {
+            "AFFIRMED": {
+              "count": 3,
+              "rate": 1.0,
+              "total": 3
+            }
+          },
+          "roles": {
+            "all": {
+              "count": 1,
+              "rate": 0.333333,
+              "total": 3
+            }
+          },
+          "time": {
+            "DAY": {
+              "count": 3,
+              "rate": 1.0,
+              "total": 3
+            },
+            "all": {
+              "count": 3,
+              "rate": 1.0,
+              "total": 3
+            }
+          }
+        },
+        "controls": {
+          "failed_negative": 0,
+          "negative": 1,
+          "unexpected_full": 0,
+          "unprocessed": 1,
+          "unprocessed_negative": 0
+        },
+        "documents": {
+          "failed": 1,
+          "full": 7,
+          "partial": 0,
+          "unsupported": 0
+        },
+        "events": {
+          "relaxed": {
+            "precision": {
+              "count": 3,
+              "rate": 1.0,
+              "total": 3
+            },
+            "recall": {
+              "count": 3,
+              "rate": 0.5,
+              "total": 6
+            }
+          },
+          "strict": {
+            "precision": {
+              "count": 3,
+              "rate": 1.0,
+              "total": 3
+            },
+            "recall": {
+              "count": 3,
+              "rate": 0.5,
+              "total": 6
+            }
+          }
+        },
+        "evidence_integrity": {
+          "count": 19,
+          "rate": 1.0,
+          "total": 19
+        },
+        "identity": {
+          "distinct_pairs": 0,
+          "false_merge": {
+            "count": 0,
+            "rate": null,
+            "total": 0
+          },
+          "false_split": {
+            "count": 0,
+            "rate": null,
+            "total": 0
+          },
+          "labeled_mentions": 0,
+          "mapped_mentions": 0,
+          "mixed_clusters": 0,
+          "same_pairs": 0
+        },
+        "unresolved_event_labels": 0,
+        "unscored_proposals": 0
+      },
+      "origin": "synthetic",
+      "split": "held_out"
+    },
+    {
+      "case": "marsh-sensors",
+      "errors": [
+        {
+          "event": "event-1",
+          "kind": "missed_event",
+          "predicate": "INSTALLED",
+          "source": "field-install"
+        },
+        {
+          "event": "event-1",
+          "kind": "missed_event",
+          "predicate": "FAILED",
+          "source": "fault"
+        },
+        {
+          "attributes": [
+            "time"
+          ],
+          "event": "event-1",
+          "kind": "event_attribute_mismatch",
+          "source": "brief"
+        }
+      ],
+      "family": "marsh-sensors",
+      "metrics": {
+        "attributes_on_relaxed_matches": {
+          "modality": {
+            "ASSERTED": {
+              "count": 4,
+              "rate": 1.0,
+              "total": 4
+            }
+          },
+          "polarity": {
+            "AFFIRMED": {
+              "count": 3,
+              "rate": 1.0,
+              "total": 3
+            },
+            "NEGATED": {
+              "count": 1,
+              "rate": 1.0,
+              "total": 1
+            }
+          },
+          "roles": {
+            "all": {
+              "count": 4,
+              "rate": 1.0,
+              "total": 4
+            }
+          },
+          "time": {
+            "DAY": {
+              "count": 2,
+              "rate": 1.0,
+              "total": 2
+            },
+            "INSTANT": {
+              "count": 0,
+              "rate": 0.0,
+              "total": 1
+            },
+            "all": {
+              "count": 3,
+              "rate": 0.75,
+              "total": 4
+            },
+            "undated": {
+              "count": 1,
+              "rate": 1.0,
+              "total": 1
+            }
+          }
+        },
+        "controls": {
+          "failed_negative": 0,
+          "negative": 2,
+          "unexpected_full": 0,
+          "unprocessed": 0,
+          "unprocessed_negative": 0
+        },
+        "documents": {
+          "failed": 0,
+          "full": 8,
+          "partial": 0,
+          "unsupported": 0
+        },
+        "events": {
+          "relaxed": {
+            "precision": {
+              "count": 4,
+              "rate": 1.0,
+              "total": 4
+            },
+            "recall": {
+              "count": 4,
+              "rate": 0.666667,
+              "total": 6
+            }
+          },
+          "strict": {
+            "precision": {
+              "count": 4,
+              "rate": 1.0,
+              "total": 4
+            },
+            "recall": {
+              "count": 4,
+              "rate": 0.666667,
+              "total": 6
+            }
+          }
+        },
+        "evidence_integrity": {
+          "count": 18,
+          "rate": 1.0,
+          "total": 18
+        },
+        "identity": {
+          "distinct_pairs": 0,
+          "false_merge": {
+            "count": 0,
+            "rate": null,
+            "total": 0
+          },
+          "false_split": {
+            "count": 0,
+            "rate": null,
+            "total": 0
+          },
+          "labeled_mentions": 0,
+          "mapped_mentions": 0,
+          "mixed_clusters": 0,
+          "same_pairs": 0
+        },
+        "unresolved_event_labels": 0,
+        "unscored_proposals": 0
+      },
+      "origin": "synthetic",
+      "split": "development"
+    },
+    {
+      "case": "archive-digitization",
+      "errors": [
+        {
+          "event": "event-1",
+          "kind": "missed_event",
+          "predicate": "ARRIVED",
+          "source": "receipt-date"
+        },
+        {
+          "event": "event-1",
+          "kind": "missed_event",
+          "predicate": "SCANNED",
+          "source": "capture-log"
+        },
+        {
+          "event": "event-1",
+          "kind": "missed_event",
+          "predicate": "PUBLISHED",
+          "source": "later-message"
+        }
+      ],
+      "family": "archive-digitization",
+      "metrics": {
+        "attributes_on_relaxed_matches": {
+          "modality": {
+            "ASSERTED": {
+              "count": 4,
+              "rate": 1.0,
+              "total": 4
+            }
+          },
+          "polarity": {
+            "AFFIRMED": {
+              "count": 3,
+              "rate": 1.0,
+              "total": 3
+            },
+            "NEGATED": {
+              "count": 1,
+              "rate": 1.0,
+              "total": 1
+            }
+          },
+          "roles": {
+            "all": {
+              "count": 4,
+              "rate": 1.0,
+              "total": 4
+            }
+          },
+          "time": {
+            "DAY": {
+              "count": 2,
+              "rate": 1.0,
+              "total": 2
+            },
+            "all": {
+              "count": 4,
+              "rate": 1.0,
+              "total": 4
+            },
+            "undated": {
+              "count": 2,
+              "rate": 1.0,
+              "total": 2
+            }
+          }
+        },
+        "controls": {
+          "failed_negative": 0,
+          "negative": 1,
+          "unexpected_full": 0,
+          "unprocessed": 0,
+          "unprocessed_negative": 0
+        },
+        "documents": {
+          "failed": 0,
+          "full": 8,
+          "partial": 0,
+          "unsupported": 0
+        },
+        "events": {
+          "relaxed": {
+            "precision": {
+              "count": 4,
+              "rate": 1.0,
+              "total": 4
+            },
+            "recall": {
+              "count": 4,
+              "rate": 0.571429,
+              "total": 7
+            }
+          },
+          "strict": {
+            "precision": {
+              "count": 4,
+              "rate": 1.0,
+              "total": 4
+            },
+            "recall": {
+              "count": 4,
+              "rate": 0.571429,
+              "total": 7
+            }
+          }
+        },
+        "evidence_integrity": {
+          "count": 15,
+          "rate": 1.0,
+          "total": 15
+        },
+        "identity": {
+          "distinct_pairs": 0,
+          "false_merge": {
+            "count": 0,
+            "rate": null,
+            "total": 0
+          },
+          "false_split": {
+            "count": 0,
+            "rate": null,
+            "total": 0
+          },
+          "labeled_mentions": 0,
+          "mapped_mentions": 0,
+          "mixed_clusters": 0,
+          "same_pairs": 0
+        },
+        "unresolved_event_labels": 0,
+        "unscored_proposals": 0
+      },
+      "origin": "synthetic",
+      "split": "held_out"
+    },
+    {
+      "case": "cinder-workshop",
+      "errors": [
+        {
+          "event": "event-1",
+          "kind": "missed_event",
+          "predicate": "DELIVERED",
+          "source": "delivery"
+        },
+        {
+          "event": "event-1",
+          "kind": "missed_event",
+          "predicate": "CANCELLED",
+          "source": "retrospective"
+        }
+      ],
+      "family": "cinder-workshop",
+      "metrics": {
+        "attributes_on_relaxed_matches": {
+          "modality": {
+            "ALLEGED": {
+              "count": 1,
+              "rate": 1.0,
+              "total": 1
+            },
+            "ASSERTED": {
+              "count": 3,
+              "rate": 1.0,
+              "total": 3
+            }
+          },
+          "polarity": {
+            "AFFIRMED": {
+              "count": 4,
+              "rate": 1.0,
+              "total": 4
+            }
+          },
+          "roles": {
+            "all": {
+              "count": 4,
+              "rate": 1.0,
+              "total": 4
+            }
+          },
+          "time": {
+            "DAY": {
+              "count": 2,
+              "rate": 1.0,
+              "total": 2
+            },
+            "all": {
+              "count": 4,
+              "rate": 1.0,
+              "total": 4
+            },
+            "undated": {
+              "count": 2,
+              "rate": 1.0,
+              "total": 2
+            }
+          }
+        },
+        "controls": {
+          "failed_negative": 0,
+          "negative": 2,
+          "unexpected_full": 0,
+          "unprocessed": 0,
+          "unprocessed_negative": 0
+        },
+        "documents": {
+          "failed": 0,
+          "full": 8,
+          "partial": 0,
+          "unsupported": 0
+        },
+        "events": {
+          "relaxed": {
+            "precision": {
+              "count": 4,
+              "rate": 1.0,
+              "total": 4
+            },
+            "recall": {
+              "count": 4,
+              "rate": 0.666667,
+              "total": 6
+            }
+          },
+          "strict": {
+            "precision": {
+              "count": 3,
+              "rate": 0.75,
+              "total": 4
+            },
+            "recall": {
+              "count": 3,
+              "rate": 0.5,
+              "total": 6
+            }
+          }
+        },
+        "evidence_integrity": {
+          "count": 20,
+          "rate": 1.0,
+          "total": 20
+        },
+        "identity": {
+          "distinct_pairs": 0,
+          "false_merge": {
+            "count": 0,
+            "rate": null,
+            "total": 0
+          },
+          "false_split": {
+            "count": 0,
+            "rate": null,
+            "total": 0
+          },
+          "labeled_mentions": 0,
+          "mapped_mentions": 0,
+          "mixed_clusters": 0,
+          "same_pairs": 0
+        },
+        "unresolved_event_labels": 0,
+        "unscored_proposals": 0
+      },
+      "origin": "synthetic",
+      "split": "development"
+    },
+    {
+      "case": "willow-inventory",
+      "errors": [
+        {
+          "event": "event-1",
+          "kind": "missed_event",
+          "predicate": "ARRIVED",
+          "source": "truck"
+        },
+        {
+          "event": "event-1",
+          "kind": "missed_event",
+          "predicate": "PURCHASED",
+          "source": "condition"
+        },
+        {
+          "event": "event-1",
+          "kind": "missed_event",
+          "predicate": "PAID",
+          "source": "receipt-note"
+        }
+      ],
+      "family": "willow-inventory",
+      "metrics": {
+        "attributes_on_relaxed_matches": {
+          "modality": {
+            "ASSERTED": {
+              "count": 2,
+              "rate": 1.0,
+              "total": 2
+            },
+            "POSSIBLE": {
+              "count": 1,
+              "rate": 1.0,
+              "total": 1
+            }
+          },
+          "polarity": {
+            "AFFIRMED": {
+              "count": 3,
+              "rate": 1.0,
+              "total": 3
+            }
+          },
+          "roles": {
+            "all": {
+              "count": 3,
+              "rate": 1.0,
+              "total": 3
+            }
+          },
+          "time": {
+            "DAY": {
+              "count": 2,
+              "rate": 1.0,
+              "total": 2
+            },
+            "YEAR": {
+              "count": 1,
+              "rate": 1.0,
+              "total": 1
+            },
+            "all": {
+              "count": 3,
+              "rate": 1.0,
+              "total": 3
+            }
+          }
+        },
+        "controls": {
+          "failed_negative": 0,
+          "negative": 2,
+          "unexpected_full": 0,
+          "unprocessed": 0,
+          "unprocessed_negative": 0
+        },
+        "documents": {
+          "failed": 0,
+          "full": 8,
+          "partial": 0,
+          "unsupported": 0
+        },
+        "events": {
+          "relaxed": {
+            "precision": {
+              "count": 3,
+              "rate": 1.0,
+              "total": 3
+            },
+            "recall": {
+              "count": 3,
+              "rate": 0.5,
+              "total": 6
+            }
+          },
+          "strict": {
+            "precision": {
+              "count": 3,
+              "rate": 1.0,
+              "total": 3
+            },
+            "recall": {
+              "count": 3,
+              "rate": 0.5,
+              "total": 6
+            }
+          }
+        },
+        "evidence_integrity": {
+          "count": 15,
+          "rate": 1.0,
+          "total": 15
+        },
+        "identity": {
+          "distinct_pairs": 0,
+          "false_merge": {
+            "count": 0,
+            "rate": null,
+            "total": 0
+          },
+          "false_split": {
+            "count": 0,
+            "rate": null,
+            "total": 0
+          },
+          "labeled_mentions": 0,
+          "mapped_mentions": 0,
+          "mixed_clusters": 0,
+          "same_pairs": 0
+        },
+        "unresolved_event_labels": 0,
+        "unscored_proposals": 0
+      },
+      "origin": "synthetic",
+      "split": "held_out"
+    },
+    {
+      "case": "webb-commissioning",
+      "errors": [
+        {
+          "event": "event-1",
+          "kind": "missed_event",
+          "predicate": "LAUNCHED",
+          "source": "launch-faq"
+        },
+        {
+          "event": "event-1",
+          "kind": "missed_event",
+          "predicate": "FIRED",
+          "source": "orbit-update"
+        },
+        {
+          "event": "event-1",
+          "kind": "missed_event",
+          "predicate": "REVEALED",
+          "source": "image-press-release"
+        }
+      ],
+      "family": "webb-commissioning",
+      "metrics": {
+        "attributes_on_relaxed_matches": {
+          "modality": {},
+          "polarity": {},
+          "roles": {},
+          "time": {}
+        },
+        "controls": {
+          "failed_negative": 0,
+          "negative": 0,
+          "unexpected_full": 0,
+          "unprocessed": 0,
+          "unprocessed_negative": 0
+        },
+        "documents": {
+          "failed": 0,
+          "full": 3,
+          "partial": 0,
+          "unsupported": 0
+        },
+        "events": {
+          "relaxed": {
+            "precision": {
+              "count": 0,
+              "rate": null,
+              "total": 0
+            },
+            "recall": {
+              "count": 0,
+              "rate": 0.0,
+              "total": 3
+            }
+          },
+          "strict": {
+            "precision": {
+              "count": 0,
+              "rate": null,
+              "total": 0
+            },
+            "recall": {
+              "count": 0,
+              "rate": 0.0,
+              "total": 3
+            }
+          }
+        },
+        "evidence_integrity": {
+          "count": 7,
+          "rate": 1.0,
+          "total": 7
+        },
+        "identity": {
+          "distinct_pairs": 0,
+          "false_merge": {
+            "count": 0,
+            "rate": null,
+            "total": 0
+          },
+          "false_split": {
+            "count": 0,
+            "rate": null,
+            "total": 0
+          },
+          "labeled_mentions": 0,
+          "mapped_mentions": 0,
+          "mixed_clusters": 0,
+          "same_pairs": 0
+        },
+        "unresolved_event_labels": 0,
+        "unscored_proposals": 0
+      },
+      "origin": "natural",
+      "split": "development"
+    },
+    {
+      "case": "dart-mission",
+      "errors": [
+        {
+          "event": "event-1",
+          "kind": "missed_event",
+          "predicate": "LAUNCHED",
+          "source": "launch-post"
+        },
+        {
+          "event": "event-1",
+          "kind": "missed_event",
+          "predicate": "IMPACTED",
+          "source": "mission-overview"
+        },
+        {
+          "event": "event-1",
+          "kind": "missed_event",
+          "predicate": "CONFIRMED",
+          "source": "impact-confirmation"
+        }
+      ],
+      "family": "dart-mission",
+      "metrics": {
+        "attributes_on_relaxed_matches": {
+          "modality": {},
+          "polarity": {},
+          "roles": {},
+          "time": {}
+        },
+        "controls": {
+          "failed_negative": 0,
+          "negative": 0,
+          "unexpected_full": 0,
+          "unprocessed": 0,
+          "unprocessed_negative": 0
+        },
+        "documents": {
+          "failed": 0,
+          "full": 3,
+          "partial": 0,
+          "unsupported": 0
+        },
+        "events": {
+          "relaxed": {
+            "precision": {
+              "count": 0,
+              "rate": null,
+              "total": 0
+            },
+            "recall": {
+              "count": 0,
+              "rate": 0.0,
+              "total": 3
+            }
+          },
+          "strict": {
+            "precision": {
+              "count": 0,
+              "rate": null,
+              "total": 0
+            },
+            "recall": {
+              "count": 0,
+              "rate": 0.0,
+              "total": 3
+            }
+          }
+        },
+        "evidence_integrity": {
+          "count": 8,
+          "rate": 1.0,
+          "total": 8
+        },
+        "identity": {
+          "distinct_pairs": 0,
+          "false_merge": {
+            "count": 0,
+            "rate": null,
+            "total": 0
+          },
+          "false_split": {
+            "count": 0,
+            "rate": null,
+            "total": 0
+          },
+          "labeled_mentions": 0,
+          "mapped_mentions": 0,
+          "mixed_clusters": 0,
+          "same_pairs": 0
+        },
+        "unresolved_event_labels": 0,
+        "unscored_proposals": 0
+      },
+      "origin": "natural",
+      "split": "held_out"
+    },
+    {
+      "case": "bennu-sample",
+      "errors": [
+        {
+          "event": "event-1",
+          "kind": "missed_event",
+          "predicate": "COLLECTED",
+          "source": "mission-overview"
+        },
+        {
+          "event": "event-1",
+          "kind": "missed_event",
+          "predicate": "DEPARTED",
+          "source": "departure"
+        },
+        {
+          "event": "event-1",
+          "kind": "missed_event",
+          "predicate": "RELEASED",
+          "source": "sample-faq"
+        },
+        {
+          "event": "event-1",
+          "kind": "missed_event",
+          "predicate": "LANDED",
+          "source": "sample-recovery"
+        }
+      ],
+      "family": "bennu-sample",
+      "metrics": {
+        "attributes_on_relaxed_matches": {
+          "modality": {},
+          "polarity": {},
+          "roles": {},
+          "time": {}
+        },
+        "controls": {
+          "failed_negative": 0,
+          "negative": 0,
+          "unexpected_full": 0,
+          "unprocessed": 0,
+          "unprocessed_negative": 0
+        },
+        "documents": {
+          "failed": 0,
+          "full": 4,
+          "partial": 0,
+          "unsupported": 0
+        },
+        "events": {
+          "relaxed": {
+            "precision": {
+              "count": 0,
+              "rate": null,
+              "total": 0
+            },
+            "recall": {
+              "count": 0,
+              "rate": 0.0,
+              "total": 4
+            }
+          },
+          "strict": {
+            "precision": {
+              "count": 0,
+              "rate": null,
+              "total": 0
+            },
+            "recall": {
+              "count": 0,
+              "rate": 0.0,
+              "total": 4
+            }
+          }
+        },
+        "evidence_integrity": {
+          "count": 9,
+          "rate": 1.0,
+          "total": 9
+        },
+        "identity": {
+          "distinct_pairs": 0,
+          "false_merge": {
+            "count": 0,
+            "rate": null,
+            "total": 0
+          },
+          "false_split": {
+            "count": 0,
+            "rate": null,
+            "total": 0
+          },
+          "labeled_mentions": 0,
+          "mapped_mentions": 0,
+          "mixed_clusters": 0,
+          "same_pairs": 0
+        },
+        "unresolved_event_labels": 0,
+        "unscored_proposals": 0
+      },
+      "origin": "natural",
+      "split": "held_out"
+    },
+    {
+      "case": "st-helens-1980",
+      "errors": [
+        {
+          "event": "event-1",
+          "kind": "missed_event",
+          "predicate": "ERUPTED",
+          "source": "film-description"
+        },
+        {
+          "event": "event-1",
+          "kind": "missed_event",
+          "predicate": "COLLAPSED",
+          "source": "fact-sheet"
+        },
+        {
+          "event": "event-1",
+          "kind": "missed_event",
+          "predicate": "REPORTED",
+          "source": "chronology"
+        }
+      ],
+      "family": "st-helens-1980",
+      "metrics": {
+        "attributes_on_relaxed_matches": {
+          "modality": {},
+          "polarity": {},
+          "roles": {},
+          "time": {}
+        },
+        "controls": {
+          "failed_negative": 0,
+          "negative": 0,
+          "unexpected_full": 0,
+          "unprocessed": 0,
+          "unprocessed_negative": 0
+        },
+        "documents": {
+          "failed": 0,
+          "full": 3,
+          "partial": 0,
+          "unsupported": 0
+        },
+        "events": {
+          "relaxed": {
+            "precision": {
+              "count": 0,
+              "rate": null,
+              "total": 0
+            },
+            "recall": {
+              "count": 0,
+              "rate": 0.0,
+              "total": 3
+            }
+          },
+          "strict": {
+            "precision": {
+              "count": 0,
+              "rate": null,
+              "total": 0
+            },
+            "recall": {
+              "count": 0,
+              "rate": 0.0,
+              "total": 3
+            }
+          }
+        },
+        "evidence_integrity": {
+          "count": 4,
+          "rate": 1.0,
+          "total": 4
+        },
+        "identity": {
+          "distinct_pairs": 0,
+          "false_merge": {
+            "count": 0,
+            "rate": null,
+            "total": 0
+          },
+          "false_split": {
+            "count": 0,
+            "rate": null,
+            "total": 0
+          },
+          "labeled_mentions": 0,
+          "mapped_mentions": 0,
+          "mixed_clusters": 0,
+          "same_pairs": 0
+        },
+        "unresolved_event_labels": 0,
+        "unscored_proposals": 0
+      },
+      "origin": "natural",
+      "split": "development"
+    },
+    {
+      "case": "mauna-loa-2022",
+      "errors": [
+        {
+          "event": "event-1",
+          "kind": "missed_event",
+          "predicate": "ENDED",
+          "source": "eruption-summary"
+        },
+        {
+          "event": "event-1",
+          "kind": "missed_event",
+          "predicate": "ERUPTED",
+          "source": "eruption-index"
+        }
+      ],
+      "family": "hawaiian-volcano-monitoring",
+      "metrics": {
+        "attributes_on_relaxed_matches": {
+          "modality": {},
+          "polarity": {},
+          "roles": {},
+          "time": {}
+        },
+        "controls": {
+          "failed_negative": 0,
+          "negative": 0,
+          "unexpected_full": 0,
+          "unprocessed": 0,
+          "unprocessed_negative": 0
+        },
+        "documents": {
+          "failed": 0,
+          "full": 2,
+          "partial": 0,
+          "unsupported": 0
+        },
+        "events": {
+          "relaxed": {
+            "precision": {
+              "count": 0,
+              "rate": null,
+              "total": 0
+            },
+            "recall": {
+              "count": 0,
+              "rate": 0.0,
+              "total": 2
+            }
+          },
+          "strict": {
+            "precision": {
+              "count": 0,
+              "rate": null,
+              "total": 0
+            },
+            "recall": {
+              "count": 0,
+              "rate": 0.0,
+              "total": 2
+            }
+          }
+        },
+        "evidence_integrity": {
+          "count": 3,
+          "rate": 1.0,
+          "total": 3
+        },
+        "identity": {
+          "distinct_pairs": 0,
+          "false_merge": {
+            "count": 0,
+            "rate": null,
+            "total": 0
+          },
+          "false_split": {
+            "count": 0,
+            "rate": null,
+            "total": 0
+          },
+          "labeled_mentions": 0,
+          "mapped_mentions": 0,
+          "mixed_clusters": 0,
+          "same_pairs": 0
+        },
+        "unresolved_event_labels": 0,
+        "unscored_proposals": 0
+      },
+      "origin": "natural",
+      "split": "held_out"
+    },
+    {
+      "case": "kilauea-2018",
+      "errors": [
+        {
+          "event": "event-1",
+          "kind": "missed_event",
+          "predicate": "OCCURRED",
+          "source": "earthquake-report"
+        },
+        {
+          "event": "event-1",
+          "kind": "missed_event",
+          "predicate": "BEGAN",
+          "source": "drainage"
+        }
+      ],
+      "family": "hawaiian-volcano-monitoring",
+      "metrics": {
+        "attributes_on_relaxed_matches": {
+          "modality": {},
+          "polarity": {},
+          "roles": {},
+          "time": {}
+        },
+        "controls": {
+          "failed_negative": 0,
+          "negative": 0,
+          "unexpected_full": 0,
+          "unprocessed": 0,
+          "unprocessed_negative": 0
+        },
+        "documents": {
+          "failed": 0,
+          "full": 2,
+          "partial": 0,
+          "unsupported": 0
+        },
+        "events": {
+          "relaxed": {
+            "precision": {
+              "count": 0,
+              "rate": null,
+              "total": 0
+            },
+            "recall": {
+              "count": 0,
+              "rate": 0.0,
+              "total": 2
+            }
+          },
+          "strict": {
+            "precision": {
+              "count": 0,
+              "rate": null,
+              "total": 0
+            },
+            "recall": {
+              "count": 0,
+              "rate": 0.0,
+              "total": 2
+            }
+          }
+        },
+        "evidence_integrity": {
+          "count": 3,
+          "rate": 1.0,
+          "total": 3
+        },
+        "identity": {
+          "distinct_pairs": 0,
+          "false_merge": {
+            "count": 0,
+            "rate": null,
+            "total": 0
+          },
+          "false_split": {
+            "count": 0,
+            "rate": null,
+            "total": 0
+          },
+          "labeled_mentions": 0,
+          "mapped_mentions": 0,
+          "mixed_clusters": 0,
+          "same_pairs": 0
+        },
+        "unresolved_event_labels": 0,
+        "unscored_proposals": 0
+      },
+      "origin": "natural",
+      "split": "held_out"
+    },
+    {
+      "case": "commercial-stations",
+      "errors": [
+        {
+          "attributes": [
+            "roles",
+            "time"
+          ],
+          "event": "event-1",
+          "kind": "event_attribute_mismatch",
+          "source": "program-timeline"
+        },
+        {
+          "event": "event-1",
+          "kind": "missed_event",
+          "predicate": "WITHDREW",
+          "source": "withdrawal"
+        },
+        {
+          "event": "event-1",
+          "kind": "missed_event",
+          "predicate": "TRANSFERRED",
+          "source": "reallocation"
+        }
+      ],
+      "family": "commercial-stations",
+      "metrics": {
+        "attributes_on_relaxed_matches": {
+          "modality": {
+            "ASSERTED": {
+              "count": 1,
+              "rate": 1.0,
+              "total": 1
+            }
+          },
+          "polarity": {
+            "AFFIRMED": {
+              "count": 1,
+              "rate": 1.0,
+              "total": 1
+            }
+          },
+          "roles": {
+            "all": {
+              "count": 0,
+              "rate": 0.0,
+              "total": 1
+            }
+          },
+          "time": {
+            "YEAR": {
+              "count": 0,
+              "rate": 0.0,
+              "total": 1
+            },
+            "all": {
+              "count": 0,
+              "rate": 0.0,
+              "total": 1
+            }
+          }
+        },
+        "controls": {
+          "failed_negative": 0,
+          "negative": 0,
+          "unexpected_full": 0,
+          "unprocessed": 0,
+          "unprocessed_negative": 0
+        },
+        "documents": {
+          "failed": 0,
+          "full": 3,
+          "partial": 0,
+          "unsupported": 0
+        },
+        "events": {
+          "relaxed": {
+            "precision": {
+              "count": 1,
+              "rate": 1.0,
+              "total": 1
+            },
+            "recall": {
+              "count": 1,
+              "rate": 0.333333,
+              "total": 3
+            }
+          },
+          "strict": {
+            "precision": {
+              "count": 1,
+              "rate": 1.0,
+              "total": 1
+            },
+            "recall": {
+              "count": 1,
+              "rate": 0.333333,
+              "total": 3
+            }
+          }
+        },
+        "evidence_integrity": {
+          "count": 9,
+          "rate": 1.0,
+          "total": 9
+        },
+        "identity": {
+          "distinct_pairs": 0,
+          "false_merge": {
+            "count": 0,
+            "rate": null,
+            "total": 0
+          },
+          "false_split": {
+            "count": 0,
+            "rate": null,
+            "total": 0
+          },
+          "labeled_mentions": 0,
+          "mapped_mentions": 0,
+          "mixed_clusters": 0,
+          "same_pairs": 0
+        },
+        "unresolved_event_labels": 0,
+        "unscored_proposals": 0
+      },
+      "origin": "natural",
+      "split": "development"
+    },
+    {
+      "case": "san-joaquin-plan-revision",
+      "errors": [
+        {
+          "event": "event-1",
+          "kind": "missed_event",
+          "predicate": "SUBMITTED",
+          "source": "submitted-revision"
+        },
+        {
+          "event": "event-1",
+          "kind": "missed_event",
+          "predicate": "APPROVED",
+          "source": "approved-revision"
+        }
+      ],
+      "family": "san-joaquin-plan-revision",
+      "metrics": {
+        "attributes_on_relaxed_matches": {
+          "modality": {},
+          "polarity": {},
+          "roles": {},
+          "time": {}
+        },
+        "controls": {
+          "failed_negative": 0,
+          "negative": 0,
+          "unexpected_full": 0,
+          "unprocessed": 0,
+          "unprocessed_negative": 0
+        },
+        "documents": {
+          "failed": 0,
+          "full": 2,
+          "partial": 0,
+          "unsupported": 0
+        },
+        "events": {
+          "relaxed": {
+            "precision": {
+              "count": 0,
+              "rate": null,
+              "total": 0
+            },
+            "recall": {
+              "count": 0,
+              "rate": 0.0,
+              "total": 2
+            }
+          },
+          "strict": {
+            "precision": {
+              "count": 0,
+              "rate": null,
+              "total": 0
+            },
+            "recall": {
+              "count": 0,
+              "rate": 0.0,
+              "total": 2
+            }
+          }
+        },
+        "evidence_integrity": {
+          "count": 6,
+          "rate": 1.0,
+          "total": 6
+        },
+        "identity": {
+          "distinct_pairs": 0,
+          "false_merge": {
+            "count": 0,
+            "rate": null,
+            "total": 0
+          },
+          "false_split": {
+            "count": 0,
+            "rate": null,
+            "total": 0
+          },
+          "labeled_mentions": 0,
+          "mapped_mentions": 0,
+          "mixed_clusters": 0,
+          "same_pairs": 0
+        },
+        "unresolved_event_labels": 0,
+        "unscored_proposals": 0
+      },
+      "origin": "natural",
+      "split": "held_out"
+    }
+  ],
+  "core_python_sha256": "b4433f855c1f93d1fd1d4f4d6f6bf53f7eb68474ad42d06ae76e17b0c18eb027",
+  "core_revision": "44ca808711a3d4d80d56d71027b17bfa3b88560e",
+  "dataset_sha256": "fa9955b3dc8613f133365e4bc79668ab74ea70cfb59f96054ed23c3d4c736556",
+  "dataset_version": "1.0.0",
+  "environment": [
+    {
+      "adapter_versions": {
+        "docchrono.entity-resolver": "2",
+        "docchrono.standard-english": "2",
+        "markdown": "1.0.0",
+        "pdfplumber": "1.1.0",
+        "python-docx": "1.1.0",
+        "stdlib-email": "1.1.0",
+        "text": "1.0.0"
+      },
+      "config_fingerprint": "config_20d55a8946932d2e08f302f9",
+      "dependency_versions": {
+        "beautifulsoup4": "4.15.0",
+        "dateparser": "1.5.1",
+        "networkx": "3.7",
+        "pdfplumber": "0.11.11",
+        "pydantic": "2.14.4",
+        "python-docx": "1.2.0",
+        "rapidfuzz": "3.14.7",
+        "spacy": "3.8.21"
+      },
+      "docchrono_version": "0.2.0a1",
+      "model_versions": {
+        "pipeline": "0.0.0+fallback"
+      },
+      "platform": "win32",
+      "python_version": "3.12.10"
+    }
+  ],
+  "metrics": {
+    "natural/development": {
+      "attributes_on_relaxed_matches": {
+        "modality": {
+          "ASSERTED": {
+            "count": 1,
+            "rate": 1.0,
+            "total": 1
+          }
+        },
+        "polarity": {
+          "AFFIRMED": {
+            "count": 1,
+            "rate": 1.0,
+            "total": 1
+          }
+        },
+        "roles": {
+          "all": {
+            "count": 0,
+            "rate": 0.0,
+            "total": 1
+          }
+        },
+        "time": {
+          "YEAR": {
+            "count": 0,
+            "rate": 0.0,
+            "total": 1
+          },
+          "all": {
+            "count": 0,
+            "rate": 0.0,
+            "total": 1
+          }
+        }
+      },
+      "controls": {
+        "failed_negative": 0,
+        "negative": 0,
+        "unexpected_full": 0,
+        "unprocessed": 0,
+        "unprocessed_negative": 0
+      },
+      "documents": {
+        "failed": 0,
+        "full": 9,
+        "partial": 0,
+        "unsupported": 0
+      },
+      "events": {
+        "relaxed": {
+          "precision": {
+            "count": 1,
+            "rate": 1.0,
+            "total": 1
+          },
+          "recall": {
+            "count": 1,
+            "rate": 0.111111,
+            "total": 9
+          }
+        },
+        "strict": {
+          "precision": {
+            "count": 1,
+            "rate": 1.0,
+            "total": 1
+          },
+          "recall": {
+            "count": 1,
+            "rate": 0.111111,
+            "total": 9
+          }
+        }
+      },
+      "evidence_integrity": {
+        "count": 20,
+        "rate": 1.0,
+        "total": 20
+      },
+      "identity": {
+        "distinct_pairs": 0,
+        "false_merge": {
+          "count": 0,
+          "rate": null,
+          "total": 0
+        },
+        "false_split": {
+          "count": 0,
+          "rate": null,
+          "total": 0
+        },
+        "labeled_mentions": 0,
+        "mapped_mentions": 0,
+        "mixed_clusters": 0,
+        "same_pairs": 0
+      },
+      "unresolved_event_labels": 0,
+      "unscored_proposals": 0
+    },
+    "natural/held_out": {
+      "attributes_on_relaxed_matches": {
+        "modality": {},
+        "polarity": {},
+        "roles": {},
+        "time": {}
+      },
+      "controls": {
+        "failed_negative": 0,
+        "negative": 0,
+        "unexpected_full": 0,
+        "unprocessed": 0,
+        "unprocessed_negative": 0
+      },
+      "documents": {
+        "failed": 0,
+        "full": 13,
+        "partial": 0,
+        "unsupported": 0
+      },
+      "events": {
+        "relaxed": {
+          "precision": {
+            "count": 0,
+            "rate": null,
+            "total": 0
+          },
+          "recall": {
+            "count": 0,
+            "rate": 0.0,
+            "total": 13
+          }
+        },
+        "strict": {
+          "precision": {
+            "count": 0,
+            "rate": null,
+            "total": 0
+          },
+          "recall": {
+            "count": 0,
+            "rate": 0.0,
+            "total": 13
+          }
+        }
+      },
+      "evidence_integrity": {
+        "count": 29,
+        "rate": 1.0,
+        "total": 29
+      },
+      "identity": {
+        "distinct_pairs": 0,
+        "false_merge": {
+          "count": 0,
+          "rate": null,
+          "total": 0
+        },
+        "false_split": {
+          "count": 0,
+          "rate": null,
+          "total": 0
+        },
+        "labeled_mentions": 0,
+        "mapped_mentions": 0,
+        "mixed_clusters": 0,
+        "same_pairs": 0
+      },
+      "unresolved_event_labels": 0,
+      "unscored_proposals": 0
+    },
+    "synthetic/development": {
+      "attributes_on_relaxed_matches": {
+        "modality": {
+          "ALLEGED": {
+            "count": 2,
+            "rate": 1.0,
+            "total": 2
+          },
+          "ASSERTED": {
+            "count": 21,
+            "rate": 1.0,
+            "total": 21
+          }
+        },
+        "polarity": {
+          "AFFIRMED": {
+            "count": 19,
+            "rate": 1.0,
+            "total": 19
+          },
+          "NEGATED": {
+            "count": 4,
+            "rate": 1.0,
+            "total": 4
+          }
+        },
+        "roles": {
+          "all": {
+            "count": 23,
+            "rate": 1.0,
+            "total": 23
+          }
+        },
+        "time": {
+          "DAY": {
+            "count": 11,
+            "rate": 1.0,
+            "total": 11
+          },
+          "INSTANT": {
+            "count": 0,
+            "rate": 0.0,
+            "total": 1
+          },
+          "UNRESOLVED": {
+            "count": 1,
+            "rate": 1.0,
+            "total": 1
+          },
+          "all": {
+            "count": 22,
+            "rate": 0.956522,
+            "total": 23
+          },
+          "undated": {
+            "count": 10,
+            "rate": 1.0,
+            "total": 10
+          }
+        }
+      },
+      "controls": {
+        "failed_negative": 0,
+        "negative": 11,
+        "unexpected_full": 0,
+        "unprocessed": 1,
+        "unprocessed_negative": 0
+      },
+      "documents": {
+        "failed": 0,
+        "full": 47,
+        "partial": 0,
+        "unsupported": 1
+      },
+      "events": {
+        "relaxed": {
+          "precision": {
+            "count": 23,
+            "rate": 1.0,
+            "total": 23
+          },
+          "recall": {
+            "count": 23,
+            "rate": 0.605263,
+            "total": 38
+          }
+        },
+        "strict": {
+          "precision": {
+            "count": 21,
+            "rate": 0.913043,
+            "total": 23
+          },
+          "recall": {
+            "count": 21,
+            "rate": 0.552632,
+            "total": 38
+          }
+        }
+      },
+      "evidence_integrity": {
+        "count": 112,
+        "rate": 1.0,
+        "total": 112
+      },
+      "identity": {
+        "distinct_pairs": 4,
+        "false_merge": {
+          "count": 0,
+          "rate": 0.0,
+          "total": 4
+        },
+        "false_split": {
+          "count": 2,
+          "rate": 1.0,
+          "total": 2
+        },
+        "labeled_mentions": 4,
+        "mapped_mentions": 4,
+        "mixed_clusters": 0,
+        "same_pairs": 2
+      },
+      "unresolved_event_labels": 0,
+      "unscored_proposals": 0
+    },
+    "synthetic/held_out": {
+      "attributes_on_relaxed_matches": {
+        "modality": {
+          "ASSERTED": {
+            "count": 14,
+            "rate": 1.0,
+            "total": 14
+          },
+          "POSSIBLE": {
+            "count": 2,
+            "rate": 1.0,
+            "total": 2
+          }
+        },
+        "polarity": {
+          "AFFIRMED": {
+            "count": 15,
+            "rate": 1.0,
+            "total": 15
+          },
+          "NEGATED": {
+            "count": 1,
+            "rate": 1.0,
+            "total": 1
+          }
+        },
+        "roles": {
+          "all": {
+            "count": 14,
+            "rate": 0.875,
+            "total": 16
+          }
+        },
+        "time": {
+          "DAY": {
+            "count": 10,
+            "rate": 0.909091,
+            "total": 11
+          },
+          "YEAR": {
+            "count": 1,
+            "rate": 1.0,
+            "total": 1
+          },
+          "all": {
+            "count": 15,
+            "rate": 0.9375,
+            "total": 16
+          },
+          "undated": {
+            "count": 4,
+            "rate": 1.0,
+            "total": 4
+          }
+        }
+      },
+      "controls": {
+        "failed_negative": 0,
+        "negative": 7,
+        "unexpected_full": 0,
+        "unprocessed": 1,
+        "unprocessed_negative": 0
+      },
+      "documents": {
+        "failed": 1,
+        "full": 39,
+        "partial": 0,
+        "unsupported": 0
+      },
+      "events": {
+        "relaxed": {
+          "precision": {
+            "count": 16,
+            "rate": 1.0,
+            "total": 16
+          },
+          "recall": {
+            "count": 16,
+            "rate": 0.516129,
+            "total": 31
+          }
+        },
+        "strict": {
+          "precision": {
+            "count": 16,
+            "rate": 1.0,
+            "total": 16
+          },
+          "recall": {
+            "count": 16,
+            "rate": 0.516129,
+            "total": 31
+          }
+        }
+      },
+      "evidence_integrity": {
+        "count": 88,
+        "rate": 1.0,
+        "total": 88
+      },
+      "identity": {
+        "distinct_pairs": 0,
+        "false_merge": {
+          "count": 0,
+          "rate": null,
+          "total": 0
+        },
+        "false_split": {
+          "count": 0,
+          "rate": null,
+          "total": 0
+        },
+        "labeled_mentions": 0,
+        "mapped_mentions": 0,
+        "mixed_clusters": 0,
+        "same_pairs": 0
+      },
+      "unresolved_event_labels": 1,
+      "unscored_proposals": 0
+    }
+  },
+  "omissions": [
+    "Sources are short English-language passages. Complete naturally authored documents, OCR, attachments, and non-English material are outside this version.",
+    "One unsupported text source and one malformed PDF control are included in document coverage. Positive labels on unsupported input count as misses.",
+    "Labels were drafted with the corpus and have no independent human adjudication. Both splits ship in the repository.",
+    "Intentional repeat accounts with different surrounding material remain in the same family and may each carry an event label.",
+    "Semantic-support judgments need an independent reviewer and are not scored.",
+    "Review burden, workflow completion effort, and alternative workflows need a pilot.",
+    "Identity scores use only explicitly labeled mentions. Unmapped mentions remain visible."
+  ],
+  "report_version": "1",
+  "split": "all"
+}

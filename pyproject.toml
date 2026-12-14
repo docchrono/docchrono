@@ -4,8 +4,8 @@ build-backend = "hatchling.build"
 
 [project]
 name = "docchrono"
-version = "0.1.0"
-description = "Evidence-linked chronology and graphs from documents"
+version = "0.2.0a1"
+description = "Local-first Python toolkit for building reviewable, source-linked chronologies"
 readme = "README.md"
 requires-python = ">=3.11,<3.14"
 license = "Apache-2.0"
@@ -73,7 +73,13 @@ include = [
   "/src",
   "/tests",
   "/docs",
+  "/examples",
+  "/benchmarks",
   "/scripts",
+  "/CODE_OF_CONDUCT.md",
+  "/GOVERNANCE.md",
+  "/MAINTAINERS.md",
+  "/ROADMAP.md",
   "/CHANGELOG.md",
   "/CONTEXT.md",
   "/CONTRIBUTING.md",

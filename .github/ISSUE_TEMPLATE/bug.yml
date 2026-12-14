@@ -1,0 +1,44 @@
+name: Bug report
+labels: ["type:bug"]
+description: Report reproducible behavior in DocChrono.
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Use a synthetic fixture. Remove credentials, personal information, private paths,
+        and confidential source text. Report vulnerabilities through the
+        [private security channel](https://github.com/docchrono/docchrono/security/advisories/new).
+  - type: input
+    id: environment
+    attributes:
+      label: Environment
+      description: Give the DocChrono version or commit, Python version, and operating system.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Steps to reproduce
+      description: Include the exact command or a small Python snippet and any synthetic input it needs.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behavior
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual behavior
+      description: Include the exit code and relevant sanitized output, if available.
+    validations:
+      required: true
+  - type: checkboxes
+    id: privacy
+    attributes:
+      label: Safe to share
+      options:
+        - label: I have permission to share these details and removed personal, confidential and security-sensitive information.
+          required: true

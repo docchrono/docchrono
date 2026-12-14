@@ -48,7 +48,7 @@ def mention(
     )
 
 
-def test_exact_alias_merges_within_type_but_type_blocking_is_strict() -> None:
+def test_exact_alias_proposes_review_within_type_only() -> None:
     evidence1, person1 = mention(1, "John Smith", EntityType.PERSON)
     evidence2, person2 = mention(2, "JOHN SMITH", EntityType.PERSON, document_id="document_two")
     evidence3, organization = mention(3, "John Smith", EntityType.ORGANIZATION)
@@ -59,9 +59,9 @@ def test_exact_alias_merges_within_type_but_type_blocking_is_strict() -> None:
 
     result = EntityResolver().resolve(extraction)
 
-    assert len(result.entities) == 2
-    person_entity = next(item for item in result.entities if item.type == EntityType.PERSON)
-    assert person_entity.mention_ids == ("mention_1", "mention_2")
+    assert len(result.entities) == 3
+    assert [item.target_ids for item in result.review_items] == [("mention_1", "mention_2")]
+    assert not result.candidates[0].auto_merged
     assert next(
         item for item in result.entities if item.type == EntityType.ORGANIZATION
     ).mention_ids == ("mention_3",)
@@ -91,7 +91,7 @@ def test_exact_identifier_auto_merges_but_different_identifiers_do_not() -> None
     assert all(candidate.score > 0.0 for candidate in result.candidates)
 
 
-def test_long_organization_name_merges_with_its_acronym() -> None:
+def test_long_organization_name_and_acronym_need_review() -> None:
     evidence1, long_name = mention(1, "International Business Machines", EntityType.ORGANIZATION)
     evidence2, acronym = mention(
         2,
@@ -106,7 +106,8 @@ def test_long_organization_name_merges_with_its_acronym() -> None:
 
     result = EntityResolver().resolve(extraction)
 
-    assert len(result.entities) == 1
+    assert len(result.entities) == 2
+    assert result.review_items[0].target_ids == (long_name.id, acronym.id)
     assert result.candidates[0].score == 0.99
 
 

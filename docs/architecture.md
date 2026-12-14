@@ -1,6 +1,6 @@
 # Architecture
 
-DocChrono is an offline, deterministic pipeline with one deep ordinary interface:
+The standard pipeline runs locally. Start with `Case.build`.
 
 ```text
 source discovery
@@ -12,8 +12,8 @@ source discovery
   -> integrity-checked persistence
 ```
 
-`Case` is an immutable snapshot. Callers never observe a partially built instance. Review
-decisions return a new snapshot and are retained as a deterministic log.
+`Case` is an immutable snapshot. Non-strict builds can return a snapshot with an incomplete
+report. Review returns a new snapshot and keeps an ordered log against a frozen build.
 
 ## Module boundaries
 
@@ -28,6 +28,9 @@ decisions return a new snapshot and are retained as a deterministic log.
 - `docchrono.review` owns decision construction and deterministic replay.
 - `docchrono.persistence` owns schema-aware, atomic JSON save/load and integrity validation.
 - `docchrono.advanced` orchestrates stages and exposes loader/extractor seams.
+- `docchrono.lineage` compares revisions and checks whether a decision can be carried forward.
+- `docchrono.exports` renders CSV and HTML from the same case used by the CLI and workbench.
+- `docchrono.workbench` serves one local case and sends edits through `Case.review`.
 
 The standard pipeline has no remote dependencies. A user-supplied Python adapter is trusted
 code and may, independently of DocChrono, perform arbitrary I/O.
@@ -49,5 +52,7 @@ segments. Extractors receive normalized documents and return offset-based candid
 validates adapter names, versions, scores, offsets, referenced candidates, and provenance before
 creating public domain records.
 
-The public seams are intentionally narrow. Graph databases, LLMs, OCR systems, and alternative
-storage engines are not part of the standard version 0.1 pipeline.
+Start with the [architecture tour](contributing/architecture-tour.md), the
+[loader](contributing/adding-a-loader.md) and [extractor](contributing/adding-an-extractor.md)
+guides or the [design decisions](adr/). See the [public compatibility boundaries](compatibility.md)
+before adding dependencies or changing a record.

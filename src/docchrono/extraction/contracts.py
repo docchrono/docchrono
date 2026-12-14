@@ -31,6 +31,8 @@ class MentionCandidate:
     entity_type: EntityType
     score: float
     normalized_text: str | None = None
+    issuer: str | None = None
+    identity_attributes: tuple[tuple[str, str], ...] = ()
 
 
 @dataclass(frozen=True, slots=True)
@@ -71,6 +73,7 @@ class ExtractionBatch:
     mentions: tuple[MentionCandidate, ...] = ()
     temporals: tuple[TemporalCandidate, ...] = ()
     claims: tuple[ClaimCandidate, ...] = ()
+    abstentions: tuple[tuple[int, int], ...] = ()
 
 
 @dataclass(frozen=True, slots=True)
@@ -113,6 +116,7 @@ class ExtractionResult:
     review_claim_ids: tuple[str, ...] = ()
     deferred_claim_ids: tuple[str, ...] = ()
     adapter_versions: tuple[tuple[str, str], ...] = ()
+    abstention_span_ids: tuple[str, ...] = ()
 
 
 @dataclass(frozen=True, slots=True)

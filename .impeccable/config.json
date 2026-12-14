@@ -1,0 +1,26 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "border-accent-on-rounded",
+        "value": "*",
+        "files": [
+          "src/docchrono/workbench/style.css"
+        ],
+        "createdAt": "2026-12-14T21:07:04.516Z",
+        "reason": "Codex: Chromium at 320, 768, 1024 and 1440 px shows a square tab button with a 3 px underline that moves with the current view. Computed radius is 0 px."
+      },
+      {
+        "rule": "side-tab",
+        "value": "*",
+        "files": [
+          "src/docchrono/workbench/style.css"
+        ],
+        "createdAt": "2026-12-14T21:07:04.581Z",
+        "reason": "Codex: The square table row has a 0 px corner radius at all four tested widths. Its inset stripe and aria-pressed state follow keyboard selection and identify the active evidence row."
+      }
+    ]
+  }
+}

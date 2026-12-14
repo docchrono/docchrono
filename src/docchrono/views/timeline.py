@@ -5,6 +5,7 @@ from collections.abc import Iterable, Iterator, Sequence
 from typing import overload
 
 from docchrono.domain import Event, TemporalExpression
+from docchrono.domain.models import ordered_time
 
 _ISO_PREFIX = re.compile(
     r"^(?P<year>[+-]?\d{4,})(?:-(?P<month>\d{2}))?(?:-(?P<day>\d{2}))?"
@@ -121,6 +122,7 @@ def _sortable_temporal(value: str, *, upper: bool) -> tuple[object, ...]:
     deterministic lexical fallback instead of being guessed.
     """
 
+    value = ordered_time(value)
     match = _ISO_PREFIX.match(value)
     if match is None:
         return (1, value.casefold(), value)

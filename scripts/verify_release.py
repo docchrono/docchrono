@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import os
 import re
 import sys
 import tomllib
@@ -21,6 +22,12 @@ def main() -> int:
     if version != match.group("version"):
         print(f"tag {tag} does not match project version {version}", file=sys.stderr)
         return 1
+    prerelease = os.environ.get("RELEASE_PRERELEASE")
+    if prerelease is not None:
+        expected = "true" if re.search(r"(?:a|b|rc)\d+$", version) else "false"
+        if prerelease != expected:
+            print("release channel differs from the tag's maturity", file=sys.stderr)
+            return 1
     init_text = Path("src/docchrono/__init__.py").read_text(encoding="utf-8")
     init_match = re.search(r'^__version__\s*=\s*"(?P<version>[^"]+)"$', init_text, re.MULTILINE)
     if init_match is None or init_match.group("version") != version:

@@ -1,0 +1,52 @@
+{
+  "schema_version": "1",
+  "dataset_version": "example-1",
+  "annotation_status": "proposed",
+  "omissions": [
+    "Small schema and scorer demonstration."
+  ],
+  "cases": [
+    {
+      "id": "example-case",
+      "family": "example-case",
+      "split": "development",
+      "origin": "synthetic",
+      "sources": [
+        {
+          "id": "finance-note",
+          "format": "txt",
+          "text": "Copper Finch Fund paid the first installment on March 20, 2024.\n",
+          "events": [
+            {
+              "id": "event-1",
+              "predicate": "PAID",
+              "quote": "Copper Finch Fund paid the first installment on March 20, 2024",
+              "roles": [
+                {
+                  "role": "actor",
+                  "text": "Copper Finch Fund"
+                }
+              ],
+              "time": [
+                {
+                  "precision": "DAY",
+                  "start": "2024-03-20",
+                  "end": "2024-03-20"
+                }
+              ],
+              "polarity": "AFFIRMED",
+              "modality": "ASSERTED"
+            }
+          ]
+        },
+        {
+          "id": "budget-template",
+          "format": "md",
+          "text": "Expected amount: ____\nApproval signature: ____\nUse this sheet for the next cycle.\n",
+          "events": [],
+          "control": "no_events"
+        }
+      ]
+    }
+  ]
+}

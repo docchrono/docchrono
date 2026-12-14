@@ -1,149 +1,83 @@
 # DocChrono
 
-DocChrono turns English documents into an evidence-linked chronology and graph without
-requiring a cloud AI service or API key.
+Build a chronology from English documents and check each claim against its source passage.
+DocChrono runs locally and keeps disagreements, missing dates and reviewer decisions visible.
+
+**Was the contract approved before payment?** In the [fictional purchasing file](examples/contract-review/),
+two copies of the minutes say yes. A correction disputes the approval. A ledger entry covers only a deposit.
+
+| Source passage | What a reviewer sees |
+| --- | --- |
+| Jordan Ellis approved Contract #428 on March 3, 2026. | An approval claim with two copies of the same minutes |
+| Jordan Ellis did not approve Contract #428 on March 3, 2026. | A denial alongside the first account. The shared name still needs checking. |
+| Riley Chen filed Contract #428. | Filing, date unknown |
+| The balance cleared on March 11, 2026. | Missed by the rules. A reviewer selects the sentence and adds settlement. |
+
+## Try it
+
+[PyPI 0.1.0](https://pypi.org/project/docchrono/0.1.0/) is the first non-RC publication.
+**DocChrono is alpha software.** APIs, case schemas and extraction behavior can change.
+Use CPython 3.11–3.13 in a fresh virtual environment.
+
+```sh
+python -m pip install "docchrono==0.1.0"
+```
+
+Run this with that interpreter. It works on both 0.1.0 and this checkout.
 
 ```python
+from pathlib import Path
+from tempfile import TemporaryDirectory
 from docchrono import Case
 
-case = Case.build("./documents")
-
-print(case.timeline)
-print(case.entities)
-print(case.graph.neighbors("Robert Williams"))
+with TemporaryDirectory() as root:
+    path = Path(root) / "note.txt"
+    path.write_text(
+        "Jordan Ellis approved Contract #428 on March 3, 2026.\nRiley Chen filed Contract #428.",
+        encoding="utf-8",
+    )
+    case = Case.build(path, strict=True)
+    for claim in case.claims:
+        print(claim.predicate, case.evidence(claim)[0].quote)
+    print(len(case.timeline), len(case.timeline.undated))  # 1 dated, 1 undated
 ```
 
-DocChrono treats extracted statements as **source claims, not verified facts**. Every claim,
-event, entity, and relationship can be traced back to exact text in an input document.
+### Review the contract in a browser
 
-> [!IMPORTANT]
-> DocChrono is pre-release alpha software. Review extracted findings before relying on them.
+**Development checkout only, 0.2.0a1.** From the repository root in a separate activated
+[virtual environment](CONTRIBUTING.md#development-setup), run the following commands.
 
-## What version 0.1 does
-
-- Reads `.txt`, `.md`, text-based `.pdf`, `.docx`, and RFC 822 `.eml` files.
-- Uses a finite, rule-based English spaCy pipeline to extract candidate people, organizations,
-  locations, dates, claims, and provisional events.
-- Resolves conservative duplicate-entity candidates without an external LLM.
-- Builds a chronology and an evidence graph.
-- Retains raw offsets, page/field context where available, and exact source quotations.
-- Records low-confidence candidates and typed document failures for review.
-- Produces deterministic identifiers and stable saved JSON in the same environment.
-
-DocChrono includes both chronology and a lightweight ontology: its typed domain model defines
-documents, evidence, mentions, claims, entities, events, and relationships. Version 0.1 does not
-implement OWL, RDF, SPARQL, or a general-purpose ontology editor.
-
-## Installation
-
-DocChrono supports CPython 3.11, 3.12, and 3.13.
-
-```bash
-python -m pip install docchrono
+```sh
+python -m pip install -e .
+python examples/contract-review/run.py contract-demo
+python -m docchrono.cli review contract-demo/opening.json
 ```
 
-For development from a checkout:
+Choose the payment, read the next sentence and correct the claim. Add the missing settlement,
+save a new case and export HTML or CSV. The [walkthrough with a screenshot](examples/contract-review/)
+explains all six scripted decisions and the 14 items left open. Keep the private browser link local.
 
-```bash
-python -m venv .venv
-.venv/Scripts/python -m pip install -e ".[dev]"  # Windows
-```
+## Where it works
 
-On macOS or Linux, use `.venv/bin/python` instead.
+- The standard pipeline reads TXT, Markdown, text PDFs, DOCX and EML. Installation downloads
+  dependencies. Processing with the built-in English rules needs no network service, API key or model download.
+- An incomplete build reports failures. A successful build can still miss events. Inspect the
+  [language examples and limits](docs/supported-behavior.md) and [measured errors](benchmarks/reports/).
+- Start with [contract review and the examples gallery](docs/use-cases.md). A spreadsheet can work
+  well for a short file. DocChrono keeps evidence offsets, opposing statements and correction history
+  together as the file grows. It cannot authenticate a document, determine the true account or perform OCR.
 
-## Python API
+[CLI and Python guide](docs/getting-started.md) · [Review and revision guide](docs/review-workflow.md) ·
+[Compatibility](docs/compatibility.md) · [Architecture](docs/architecture.md) ·
+[Ontology](docs/ontology.md) · [Provenance](docs/provenance.md)
 
-Build and save a case:
+## Contribute
 
-```python
-from docchrono import Case, CaseConfig
+[Pick a ready issue](https://github.com/docchrono/docchrono/issues?q=is%3Aissue+is%3Aopen+label%3Aready),
+[write your first regression test](docs/contributing/first-contribution.md) or
+[help evaluate the workflow](docs/pilot.md). Read the [roadmap](ROADMAP.md) and
+[contributing guide](CONTRIBUTING.md) before changing a public contract.
 
-case = Case.build(
-    ["./emails", "./reports"],
-    config=CaseConfig(
-        auto_accept_threshold=0.90,
-        review_threshold=0.60,
-        max_extracted_chars=1_000_000,
-    ),
-)
-
-case.save("investigation.docchrono.json")
-```
-
-Load without parsing the sources again:
-
-```python
-case = Case.load("investigation.docchrono.json")
-
-for event in case.timeline:
-    print(event.title, event.temporal)
-```
-
-Inspect provenance:
-
-```python
-claim = case.claims[0]
-
-for span in case.evidence(claim):
-    print(span.quote, span.page, span.field)
-```
-
-Query the evidence graph:
-
-```python
-neighbors = case.graph.neighbors("Robert Williams")
-path = case.graph.find_path("Robert Williams", "Payment #932")
-```
-
-Review decisions are immutable and auditable; applying decisions returns a new case:
-
-```python
-pending = case.review.pending
-reviewed = case.review.apply(
-    [case.review.accept(pending[0].id, reason="Confirmed against the source")]
-)
-```
-
-## Command line
-
-```bash
-docchrono build ./documents --output case.json
-docchrono inspect case.json
-docchrono timeline case.json
-```
-
-Add `--strict` to fail the build if any document cannot be processed, or `--json` for
-machine-readable output.
-
-## Offline and deterministic by default
-
-The standard pipeline makes no network calls. It combines finite parsing/extraction rules, a
-blank English spaCy tokenizer, dateparser, RapidFuzz, and NetworkX. It does not bundle a
-pretrained statistical language model, so version 0.1 favors inspectability and precision over
-broad recall. Identical bytes, configuration, rules, model, and dependency versions produce
-identical semantic identifiers and ordering.
-
-PyMuPDF is not installed or selected by the standard pipeline because it is AGPL-3.0 or
-commercially licensed. A future opt-in adapter must keep that choice and its obligations explicit.
-
-## Deliberate version 0.1 limits
-
-- English only.
-- No OCR; a PDF containing a page with images but no extractable text is reported as
-  `OCR_REQUIRED` rather than partially analyzed.
-- No spreadsheets, Outlook `.msg`, chat UI, semantic search, contradiction engine, or graph
-  visualization yet.
-- Relationships are derived views over source claims, never independently asserted facts.
-- Event grouping and entity resolution are conservative and can create review items.
-- Per-file, extracted-text, archive, traversal, and entity-resolution budgets reject oversized
-  work with typed limit failures; advanced callers can tune those budgets with `CaseConfig`.
-
-See [the architecture](docs/architecture.md), [ontology](docs/ontology.md), and
-[provenance contract](docs/provenance.md) for the design details.
-
-## Contributing and security
-
-Development instructions are in [CONTRIBUTING.md](CONTRIBUTING.md). Please report security
-issues using [SECURITY.md](SECURITY.md), not a public issue.
-
-DocChrono is licensed under the [Apache License 2.0](LICENSE).
+Cases and reports can disclose source text, names and reviewer notes. Read the
+[privacy guide](docs/security-and-privacy.md) before sharing. [Report vulnerabilities privately](SECURITY.md).
+Code is licensed under [Apache-2.0](LICENSE). [Dataset terms](benchmarks/dataset-card.md) vary by source.

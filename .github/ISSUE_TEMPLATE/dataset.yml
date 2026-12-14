@@ -1,0 +1,37 @@
+name: Dataset proposal
+labels: ["type:benchmark"]
+description: Propose a synthetic or redistributable evaluation fixture.
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Share public links or a synthetic description. Keep confidential documents,
+        credentials, and personal information out of the issue.
+  - type: textarea
+    id: coverage
+    attributes:
+      label: Behavior the fixture should test
+      description: Describe the document formats and claims or errors the fixture should cover.
+    validations:
+      required: true
+  - type: textarea
+    id: rights
+    attributes:
+      label: Source and redistribution permission
+      description: Explain how the fixture was created or link to its public license and usage terms.
+    validations:
+      required: true
+  - type: textarea
+    id: annotation
+    attributes:
+      label: Expected labels and evidence
+      description: Describe the expected findings and any ambiguity or missing information.
+    validations:
+      required: true
+  - type: checkboxes
+    id: privacy
+    attributes:
+      label: Safe to share
+      options:
+        - label: I have permission to share these details and removed personal, confidential and security-sensitive information.
+          required: true

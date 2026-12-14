@@ -19,12 +19,19 @@ from docchrono.domain import (
     Modality,
     Polarity,
     Relationship,
+    ReviewAction,
     ReviewItem,
     TemporalExpression,
     TemporalPrecision,
 )
 from docchrono.errors import ReviewDecisionError
-from docchrono.review import ReviewBook, ReviewEngine, grouped_event_id, merged_entity_id
+from docchrono.review import (
+    ReviewBook,
+    ReviewEngine,
+    create_decision,
+    grouped_event_id,
+    merged_entity_id,
+)
 
 
 def _data() -> CaseData:
@@ -168,6 +175,14 @@ def test_group_preserves_competing_dates_and_ungroup_restores_events() -> None:
     restored = ReviewBook(grouped).apply(ungroup)
     assert restored.events == base.events
     assert restored.relationships == base.relationships
+
+
+def test_low_level_decisions_cannot_bypass_supersession_through_an_item_alias() -> None:
+    original = Case(_data())
+    accepted = original.review.apply(original.review.accept("review-item-a"))
+    alias = create_decision(ReviewAction.REJECT, ("review-item-a",))
+    with pytest.raises(ReviewDecisionError, match="claim or mention"):
+        accepted.review.apply(alias)
 
 
 def test_accept_reject_conflict_requires_explicit_supersession() -> None:

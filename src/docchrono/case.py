@@ -19,9 +19,11 @@ from docchrono.domain import (
     ReviewDecision,
     ReviewItem,
     SourceReference,
+    TemporalExpression,
 )
 
 if TYPE_CHECKING:
+    from docchrono.lineage import CaseDifference
     from docchrono.review import ReviewBook
     from docchrono.views import EvidenceGraph, Timeline
 
@@ -80,6 +82,11 @@ class Case:
         return self._data.evidence_spans
 
     @property
+    def source_times(self) -> tuple[TemporalExpression, ...]:
+        """Document dates and expressions left unattached by the extractor."""
+        return self._data.source_times
+
+    @property
     def mentions(self) -> tuple[Mention, ...]:
         return self._data.mentions
 
@@ -132,6 +139,23 @@ class Case:
         from docchrono.review import ReviewBook
 
         return ReviewBook(self._data, case_factory=type(self)._from_data)
+
+    @property
+    def revision_id(self) -> str:
+        from docchrono.lineage import revision_id
+
+        return revision_id(self.data)
+
+    def diff(self, newer: Case) -> CaseDifference:
+        from docchrono.lineage import compare
+
+        return compare(self.data, newer.data)
+
+    def revise(self, fresh: Case) -> Case:
+        """Transfer unchanged decisions to a fresh build and flag the rest."""
+        from docchrono.lineage import revise
+
+        return Case(revise(self.data, fresh.data))
 
     def evidence(
         self,

@@ -1,10 +1,10 @@
 from __future__ import annotations
 
-import bisect
 import re
+from bisect import bisect_left
 from collections.abc import Iterable, Mapping
+from dataclasses import replace
 from email.utils import getaddresses
-from typing import cast
 
 from docchrono.domain import ClaimKind, Document, EntityType, Modality, Polarity
 from docchrono.extraction.contracts import (
@@ -16,7 +16,11 @@ from docchrono.extraction.contracts import (
     TemporalCandidate,
 )
 from docchrono.extraction.nlp import EnglishNlpPipeline
-from docchrono.extraction.temporal import TemporalNormalizer
+from docchrono.extraction.temporal import (
+    TemporalNormalizer,
+    normalized_field_ranges,
+    source_text_ranges,
+)
 
 _EMAIL = re.compile(r"(?<![\w.+-])[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,63}(?![\w.-])", re.I)
 _IDENTIFIER = re.compile(
@@ -60,9 +64,9 @@ _RELATION_PATTERNS: tuple[tuple[str, re.Pattern[str]], ...] = (
         "OFFICER_OF",
         re.compile(
             r"\b(?P<source>[A-Z][A-Za-z'\u2019\u2013-]+"
-            r"(?:\s+[A-Z][A-Za-z'\u2019\u2013-]+){1,3})\s+"
-            r"(?P<qualifier>(?:is\s+not\s+|was\s+not\s+|may\s+be\s+|allegedly\s+)?)"
-            r"(?:is|was)?\s*(?:the\s+)?(?:CEO|CFO|COO|president|director)\s+of\s+"
+            r"(?:\s+[A-Z][A-Za-z'\u2019\u2013-]+){1,3}?)\s+"
+            r"(?P<qualifier>(?:is|was)(?:\s+(?:not|allegedly))?|(?:may|might|could)\s+be)\s+"
+            r"(?:the\s+)?(?:CEO|CFO|COO|president|director)\s+of\s+"
             r"(?P<target>[A-Z][A-Za-z&'\u2019.-]*"
             r"(?:\s+[A-Z][A-Za-z&'\u2019.-]*){0,5}\s+"
             r"(?:Inc\.?|LLC|Ltd\.?|Corp\.?|Corporation|Company|Bank|University))\b",
@@ -71,25 +75,75 @@ _RELATION_PATTERNS: tuple[tuple[str, re.Pattern[str]], ...] = (
     ),
 )
 
+_HEADER_PREDICATES = {
+    "from": "HEADER_FROM",
+    "to": "ADDRESSED_TO",
+    "cc": "COPIED_TO",
+    "bcc": "BLIND_COPIED_TO",
+}
+_VERB_FORMS = {
+    "APPROVED": "approve approves approved",
+    "REJECTED": "reject rejects rejected",
+    "AUTHORIZED": "authorize authorizes authorized",
+    "SIGNED": "sign signs signed",
+    "EXECUTED": "execute executes executed",
+    "FILED": "file files filed",
+    "SUBMITTED": "submit submits submitted",
+    "PAID": "pay pays paid",
+    "TRANSFERRED": "transfer transfers transferred",
+    "PURCHASED": "purchase purchases purchased",
+    "SOLD": "sell sells sold",
+    "EMAILED": "email emails emailed",
+    "NOTIFIED": "notify notifies notified",
+}
+_VERB_PREDICATES = {
+    verb: predicate for predicate, forms in _VERB_FORMS.items() for verb in forms.split()
+}
+_VERBS = "|".join(_VERB_PREDICATES)
+_PAST_PARTICIPLES = "|".join(predicate.lower() for predicate in _VERB_FORMS)
+_SUBJECT = r"[A-Z][A-Za-z&'\u2019.-]*(?:[ \t]+[A-Z][A-Za-z&'\u2019.-]*){0,4}?"
+_QUALIFIER = (
+    r"(?:(?:allegedly|reportedly)[ \t]+)?"
+    r"(?:(?:(?:did|does|has|had)[ \t]+not|never|(?:may|might|could)(?:[ \t]+not)?|"
+    r"(?:did|does|has|had|could)n['\u2019]t)[ \t]+)?"
+)
 _EVENT_PATTERN = re.compile(
-    r"\b(?P<source>[A-Z][A-Za-z&'\u2019.-]*"
-    r"(?:[ \t]+[A-Z][A-Za-z&'\u2019.-]*){0,4}?)[ \t]+"
-    r"(?P<qualifier>(?:(?:does|did|has|had)\s+not\s+|never\s+|may\s+|might\s+|"
-    r"could\s+|allegedly\s+|reportedly\s+)?)"
-    r"(?P<verb>approve(?:d)?|reject(?:ed)?|authorize(?:d)?|sign(?:ed)?|execute(?:d)?|"
-    r"file(?:d)?|submit(?:ted)?|pay|paid|transfer(?:red)?|purchase(?:d)?|sell|sold|"
-    r"email(?:ed)?|notify|notified)\s+"
-    r"(?P<target>[^.!?\n]{1,120}?)(?=[.!?\n]|$)",
+    rf"(?P<source>{_SUBJECT})[ \t]+(?P<qualifier>{_QUALIFIER})"
+    rf"(?P<verb>{_VERBS})[ \t]+(?P<target>.{{1,120}})",
     re.I,
 )
-
+_PASSIVE_EVENT = re.compile(
+    rf"(?P<target>.{{1,120}}?)[ \t]+(?:was|were|is|are)[ \t]+"
+    rf"(?P<qualifier>(?:(?:not|never|allegedly|reportedly)[ \t]+)?)"
+    rf"(?P<verb>{_PAST_PARTICIPLES})[ \t]+by[ \t]+(?P<source>{_SUBJECT})",
+    re.I,
+)
 _MEETING_PATTERN = re.compile(
-    r"\b(?P<source>[A-Z][A-Za-z'\u2019\u2013-]+"
-    r"(?:\s+[A-Z][A-Za-z'\u2019\u2013-]+){1,3})\s+"
-    r"(?P<qualifier>(?:(?:did|does)\s+not\s+|may\s+|might\s+|allegedly\s+)?)"
-    r"(?:met|meets)\s+with\s+"
-    r"(?P<target>[A-Z][A-Za-z'\u2019\u2013-]+"
-    r"(?:\s+[A-Z][A-Za-z'\u2019\u2013-]+){1,3})\b",
+    rf"(?P<source>{_SUBJECT})[ \t]+(?P<qualifier>{_QUALIFIER})"
+    rf"(?:met|meets|meet)[ \t]+with[ \t]+(?P<target>{_SUBJECT})",
+    re.I,
+)
+_SEMANTIC_CUE = re.compile(
+    rf"\b(?:{_VERBS}|met|meet|meets|works?|worked|CEO|CFO|COO|"
+    r"president|director|approval|rejection|authorization)\b",
+    re.I,
+)
+_UNSUPPORTED_SCOPE = re.compile(
+    r"\b(?:if|unless|whether|would|should|assuming|provided that|as soon as|"
+    r"according to|say|says|said|state[ds]|"
+    r'claimed|denied|asked|wrote|reported|believed|planned|discussed)\b|["\u201c\u201d]',
+    re.I,
+)
+_SENTENCE_END = re.compile(r"(?<!\bMr)(?<!\bMs)(?<!\bMrs)(?<!\bDr)(?<!\bInc)[.!?]+(?=\s|$)")
+_CLAUSE_BREAK = re.compile(
+    rf";[ \t]*|,?[ \t]+(?i:and|but)[ \t]+(?=(?:{_SUBJECT})[ \t]+"
+    rf"(?i:{_QUALIFIER}(?:{_VERBS}|met|works?|worked)\b))"
+)
+_COMPOUND_TARGET = re.compile(rf"\b(?:and|or|but)[ \t]+(?:{_QUALIFIER})(?:{_VERBS})\b", re.I)
+_DATE_PREFIX = re.compile(r"\b(?:on|in|at|during|before|after|from)[ \t]+$", re.I)
+_DOCUMENT_TIME_CONTEXT = re.compile(
+    r"\b(?:dated|issued|recorded|created|scheduled|effective|due|which|that|because)"
+    r"(?:[ \t]+\w+){0,5}[ \t]*$",
     re.I,
 )
 
@@ -122,7 +176,7 @@ class StandardEnglishExtractor:
     """Finite, high-precision English rules plus model-provided entity spans."""
 
     name = "docchrono.standard-english"
-    version = "1"
+    version = "2"
     order = 100
 
     def __init__(self, temporal: TemporalNormalizer | None = None) -> None:
@@ -135,14 +189,14 @@ class StandardEnglishExtractor:
         temporals = list(
             self._temporal.find(document, default_timezone=context.config.default_timezone)
         )
-        structural_mentions, structural_claims = self._email_claims(document, mentions, temporals)
+        structural_mentions, structural_claims = self._email_claims(document)
         mentions.extend(structural_mentions)
-        claims = list(structural_claims)
-        claims.extend(self._semantic_claims(document, mentions, temporals))
+        semantic_claims, abstentions = self._semantic_claims(document, mentions, temporals)
         return ExtractionBatch(
             mentions=tuple(self._dedupe_mentions(mentions)),
             temporals=tuple(temporals),
-            claims=tuple(claims),
+            claims=(*structural_claims, *semantic_claims),
+            abstentions=tuple(abstentions),
         )
 
     def _entity_mentions(
@@ -270,286 +324,247 @@ class StandardEnglishExtractor:
             )
 
     def _email_claims(
-        self,
-        document: Document,
-        existing: list[MentionCandidate],
-        temporals: list[TemporalCandidate],
-    ) -> tuple[list[MentionCandidate], tuple[ClaimCandidate, ...]]:
-        headers_obj = document.metadata.get("headers")
-        if not isinstance(headers_obj, Mapping):
-            return [], ()
-        headers = cast(Mapping[object, object], headers_obj)
-        address_mentions: dict[str, list[MentionCandidate]] = {}
-        added: list[MentionCandidate] = []
-        for field in ("from", "to", "cc", "bcc"):
-            values_obj = headers.get(field, ())
-            values = self._string_values(values_obj)
-            if not values:
-                continue
-            segment_ranges = self._normalized_field_ranges(document, field)
-            field_mentions: list[MentionCandidate] = []
-            for display, address in getaddresses(values):
-                if not address:
-                    continue
-                found = self._find_in_ranges(document.normalized_text, address, segment_ranges)
-                if found is None:
-                    continue
-                start, end = found
-                email_mention = self._mention(
-                    key=f"header:{field}:email:{start}",
-                    start=start,
-                    end=end,
-                    entity_type=EntityType.OTHER,
-                    score=1.0,
-                    text=document.normalized_text,
-                    normalized=f"email:{address.casefold()}",
-                )
-                added.append(email_mention)
-                field_mentions.append(email_mention)
-                if display:
-                    display_found = self._find_in_ranges(
-                        document.normalized_text, display, segment_ranges
-                    )
-                    if display_found is not None:
-                        name_start, name_end = display_found
-                        added.append(
-                            self._mention(
-                                key=f"header:{field}:name:{name_start}",
-                                start=name_start,
-                                end=name_end,
-                                entity_type=EntityType.PERSON,
-                                score=0.96,
-                                text=document.normalized_text,
-                            )
-                        )
-            address_mentions[field] = field_mentions
-
-        all_mentions = self._dedupe_mentions([*existing, *added])
-        # Restore field references after deduplication by exact span/type.
-        by_signature = {
-            (item.normalized_start, item.normalized_end, item.entity_type): item
-            for item in all_mentions
-        }
-        for field, items in address_mentions.items():
-            address_mentions[field] = [
-                by_signature[(item.normalized_start, item.normalized_end, item.entity_type)]
-                for item in items
-            ]
-
-        senders = address_mentions.get("from", [])
-        recipients = [
-            *address_mentions.get("to", []),
-            *address_mentions.get("cc", []),
-            *address_mentions.get("bcc", []),
-        ]
-        if not senders or not recipients:
-            return added, ()
-        date_indexes = self._temporal_indexes_for_fields(document, temporals, {"date"})
+        self, document: Document
+    ) -> tuple[list[MentionCandidate], list[ClaimCandidate]]:
+        mentions: list[MentionCandidate] = []
         claims: list[ClaimCandidate] = []
-        for sender in senders:
-            for recipient in recipients:
-                start = min(sender.normalized_start, recipient.normalized_start)
-                end = max(sender.normalized_end, recipient.normalized_end)
-                participants = (
-                    CandidateParticipant(role="source", mention_key=sender.key),
-                    CandidateParticipant(role="target", mention_key=recipient.key),
-                )
-                suffix = f"{sender.normalized_start}:{recipient.normalized_start}"
-                claims.append(
-                    ClaimCandidate(
-                        key=f"email-sent:{suffix}",
-                        kind=ClaimKind.RELATIONSHIP,
-                        predicate="SENT",
-                        normalized_start=start,
-                        normalized_end=end,
-                        participants=participants,
-                        polarity=Polarity.AFFIRMED,
-                        modality=Modality.ASSERTED,
-                        score=0.995,
-                        temporal_keys=date_indexes,
+        if not isinstance(document.metadata.get("headers"), Mapping):
+            return mentions, claims
+        text = document.normalized_text
+        for field, predicate in _HEADER_PREDICATES.items():
+            for start, end in normalized_field_ranges(document, field):
+                value = text[start:end]
+                addresses = {
+                    address.casefold()
+                    for _, address in getaddresses([value])
+                    if _EMAIL.fullmatch(address)
+                }
+                for address in sorted(addresses):
+                    hits = [
+                        match for match in _EMAIL.finditer(value) if match[0].casefold() == address
+                    ]
+                    angled = [
+                        match
+                        for match in hits
+                        if value[match.start() - 1 : match.start()] == "<"
+                        and value[match.end() : match.end() + 1] == ">"
+                    ]
+                    matches = angled or hits
+                    if len(matches) != 1:
+                        continue
+                    match = matches[0]
+                    left, right = start + match.start(), start + match.end()
+                    mention = self._mention(
+                        key=f"header:{field}:email:{left}",
+                        start=left,
+                        end=right,
+                        entity_type=EntityType.OTHER,
+                        score=1.0,
+                        text=text,
+                        normalized=f"email:{address}",
                     )
-                )
-                claims.append(
-                    ClaimCandidate(
-                        key=f"email-received:{suffix}",
-                        kind=ClaimKind.RELATIONSHIP,
-                        predicate="RECEIVED",
-                        normalized_start=start,
-                        normalized_end=end,
-                        participants=(
-                            CandidateParticipant(role="source", mention_key=recipient.key),
-                            CandidateParticipant(role="target", mention_key=sender.key),
-                        ),
-                        polarity=Polarity.AFFIRMED,
-                        modality=Modality.ASSERTED,
-                        score=0.995,
-                        temporal_keys=date_indexes,
+                    mentions.append(mention)
+                    claims.append(
+                        ClaimCandidate(
+                            key=f"email-header:{field}:{left}",
+                            kind=ClaimKind.RELATIONSHIP,
+                            predicate=predicate,
+                            normalized_start=left,
+                            normalized_end=right,
+                            participants=(
+                                CandidateParticipant(role="message", literal=document.id),
+                                CandidateParticipant(role="address", mention_key=mention.key),
+                            ),
+                            polarity=Polarity.AFFIRMED,
+                            modality=Modality.ASSERTED,
+                            score=0.995,
+                        )
                     )
-                )
-                claims.append(
-                    ClaimCandidate(
-                        key=f"email-event:{suffix}",
-                        kind=ClaimKind.EVENT,
-                        predicate="EMAIL_SENT",
-                        normalized_start=start,
-                        normalized_end=end,
-                        participants=(
-                            CandidateParticipant(role="sender", mention_key=sender.key),
-                            CandidateParticipant(role="recipient", mention_key=recipient.key),
-                        ),
-                        polarity=Polarity.AFFIRMED,
-                        modality=Modality.ASSERTED,
-                        score=0.995,
-                        temporal_keys=date_indexes,
-                    )
-                )
-        return added, tuple(claims)
+        return mentions, claims
 
     def _semantic_claims(
         self,
         document: Document,
         mentions: list[MentionCandidate],
         temporals: list[TemporalCandidate],
-    ) -> tuple[ClaimCandidate, ...]:
+    ) -> tuple[list[ClaimCandidate], list[tuple[int, int]]]:
         text = document.normalized_text
         claims: list[ClaimCandidate] = []
-        for predicate, pattern in _RELATION_PATTERNS:
-            for index, match in enumerate(pattern.finditer(text)):
-                source = self._ensure_mention(
-                    mentions,
-                    text,
-                    *match.span("source"),
-                    EntityType.PERSON,
-                    0.93,
-                    f"rel-source:{predicate}:{index}",
-                )
-                target = self._ensure_mention(
-                    mentions,
-                    text,
-                    *match.span("target"),
-                    EntityType.ORGANIZATION,
-                    0.94,
-                    f"rel-target:{predicate}:{index}",
-                )
-                polarity, modality = self._qualifiers(match.group("qualifier"))
-                claims.append(
-                    ClaimCandidate(
-                        key=f"relation:{predicate}:{index}:{match.start()}",
-                        kind=ClaimKind.RELATIONSHIP,
-                        predicate=predicate,
-                        normalized_start=match.start(),
-                        normalized_end=match.end(),
-                        participants=(
-                            CandidateParticipant(role="source", mention_key=source.key),
-                            CandidateParticipant(role="target", mention_key=target.key),
-                        ),
-                        polarity=polarity,
-                        modality=modality,
-                        score=0.94,
-                        temporal_keys=self._temporal_indexes_in_range(
-                            temporals, match.start(), match.end()
-                        ),
+        abstentions: list[tuple[int, int]] = []
+        for line_start, line_end in source_text_ranges(document):
+            sentence_start = line_start
+            line = text[line_start:line_end]
+            boundaries = [
+                (line_start + match.start(), line_start + match.end())
+                for match in _SENTENCE_END.finditer(line)
+            ]
+            for sentence_end, next_start in [*boundaries, (line_end, line_end)]:
+                sentence = text[sentence_start:sentence_end]
+                start = sentence_start
+                sentence_start = next_start
+                if not _SEMANTIC_CUE.search(sentence):
+                    continue
+                # ponytail: Preserve the full scope when a clause needs contextual interpretation.
+                if "?" in text[sentence_end:next_start] or _UNSUPPORTED_SCOPE.search(sentence):
+                    abstentions.append((start, sentence_end))
+                    continue
+                clauses = [
+                    (start + match.start(), start + match.end())
+                    for match in _CLAUSE_BREAK.finditer(sentence)
+                ]
+                for end, clause_next in [*clauses, (sentence_end, sentence_end)]:
+                    left = start + len(text[start:end]) - len(text[start:end].lstrip())
+                    right = end - (len(text[left:end]) - len(text[left:end].rstrip()))
+                    start = clause_next
+                    if not _SEMANTIC_CUE.search(text[left:right]):
+                        continue
+                    attached, core_start, core_end, ambiguous = self._clause_time(
+                        text, left, right, temporals
                     )
-                )
+                    claim = self._clause_claim(
+                        text, mentions, left, right, core_start, core_end, attached
+                    )
+                    if claim is None or ambiguous:
+                        abstentions.append((left, right))
+                    if claim is None:
+                        continue
+                    claims.append(claim)
+                    for index in attached:
+                        item = temporals[index]
+                        temporals[index] = replace(
+                            item,
+                            expression=item.expression.model_copy(update={"time_role": "EVENT"}),
+                        )
+        return claims, abstentions
 
-        for index, match in enumerate(_EVENT_PATTERN.finditer(text)):
-            if not self._explicit_subject(match.group("source")):
-                # General pronoun/coreference resolution is intentionally out of
-                # scope. A sentence such as "He approved it" is preserved only
-                # as source text and does not become a claim.
-                continue
-            source_type = self._type_for_surface(match.group("source"))
-            source = self._ensure_mention(
-                mentions,
-                text,
-                *match.span("source"),
-                source_type,
-                0.90,
-                f"event-source:{index}",
-            )
-            polarity, modality = self._qualifiers(match.group("qualifier"))
-            predicate = self._canonical_predicate(match.group("verb"))
-            target_start, target_end = match.span("target")
-            target_mentions = tuple(
-                sorted(
-                    (
-                        mention
-                        for mention in mentions
-                        if mention.normalized_start >= target_start
-                        and mention.normalized_end <= target_end
-                    ),
-                    key=lambda mention: (
-                        mention.normalized_start,
-                        mention.normalized_end,
-                        mention.entity_type.value,
-                        mention.key,
-                    ),
-                )
-            )
-            object_participants = tuple(
+    def _clause_claim(
+        self,
+        text: str,
+        mentions: list[MentionCandidate],
+        start: int,
+        end: int,
+        core_start: int,
+        core_end: int,
+        temporal_keys: tuple[int, ...],
+    ) -> ClaimCandidate | None:
+        clause = text[core_start:core_end]
+        match = _EVENT_PATTERN.fullmatch(clause) or _PASSIVE_EVENT.fullmatch(clause)
+        kind = ClaimKind.EVENT
+        if match is not None:
+            predicate = _VERB_PREDICATES[match["verb"].casefold()]
+            source_role, target_role = "actor", "object"
+        elif match := _MEETING_PATTERN.fullmatch(clause):
+            predicate = "MET"
+            source_role = target_role = "participant"
+        else:
+            for relation, pattern in _RELATION_PATTERNS:
+                if match := pattern.fullmatch(clause):
+                    predicate = relation
+                    break
+            else:
+                return None
+            kind = ClaimKind.RELATIONSHIP
+            source_role, target_role = "source", "target"
+
+        target_text = match["target"]
+        if (
+            not self._explicit_subject(match["source"])
+            or _COMPOUND_TARGET.search(target_text)
+            or target_text.casefold() in {"him", "her", "them", "it", "this", "that", "us", "you"}
+        ):
+            return None
+        if predicate == "MET" and not self._explicit_subject(target_text):
+            return None
+        actor = self._ensure_mention(
+            mentions,
+            text,
+            core_start + match.start("source"),
+            core_start + match.end("source"),
+            self._type_for_surface(match["source"]),
+            0.90,
+            f"clause-source:{start}",
+        )
+        target_start, target_end = (core_start + position for position in match.span("target"))
+        participants = [CandidateParticipant(role=source_role, mention_key=actor.key)]
+        if target_role == "object":
+            participants.extend(
                 CandidateParticipant(role="object", mention_key=mention.key)
-                for mention in target_mentions
-            )
-            description = match.group("target").strip()
-            claims.append(
-                ClaimCandidate(
-                    key=f"event:{predicate}:{index}:{match.start()}",
-                    kind=ClaimKind.EVENT,
-                    predicate=predicate,
-                    normalized_start=match.start(),
-                    normalized_end=match.end(),
-                    participants=(
-                        CandidateParticipant(role="actor", mention_key=source.key),
-                        *object_participants,
-                        CandidateParticipant(role="description", literal=description),
-                    ),
-                    polarity=polarity,
-                    modality=modality,
-                    score=0.92,
-                    temporal_keys=self._temporal_indexes_in_sentence(
-                        text, temporals, match.start(), match.end()
-                    ),
+                for mention in sorted(
+                    mentions,
+                    key=lambda item: (item.normalized_start, item.normalized_end, item.key),
                 )
+                if target_start <= mention.normalized_start and mention.normalized_end <= target_end
             )
-
-        for index, match in enumerate(_MEETING_PATTERN.finditer(text)):
-            source = self._ensure_mention(
-                mentions,
-                text,
-                *match.span("source"),
-                EntityType.PERSON,
-                0.92,
-                f"meeting-source:{index}",
-            )
+            participants.append(CandidateParticipant(role="description", literal=target_text))
+        else:
+            entity_type = EntityType.PERSON if predicate == "MET" else EntityType.ORGANIZATION
             target = self._ensure_mention(
                 mentions,
                 text,
-                *match.span("target"),
-                EntityType.PERSON,
+                target_start,
+                target_end,
+                entity_type,
                 0.92,
-                f"meeting-target:{index}",
+                f"clause-target:{start}",
             )
-            polarity, modality = self._qualifiers(match.group("qualifier"))
-            claims.append(
-                ClaimCandidate(
-                    key=f"event:MET:{index}:{match.start()}",
-                    kind=ClaimKind.EVENT,
-                    predicate="MET",
-                    normalized_start=match.start(),
-                    normalized_end=match.end(),
-                    participants=(
-                        CandidateParticipant(role="participant", mention_key=source.key),
-                        CandidateParticipant(role="participant", mention_key=target.key),
-                    ),
-                    polarity=polarity,
-                    modality=modality,
-                    score=0.94,
-                    temporal_keys=self._temporal_indexes_in_sentence(
-                        text, temporals, match.start(), match.end()
-                    ),
-                )
+            participants.append(CandidateParticipant(role=target_role, mention_key=target.key))
+
+        polarity, modality = self._qualifiers(match["qualifier"])
+        return ClaimCandidate(
+            key=f"clause:{predicate}:{start}",
+            kind=kind,
+            predicate=predicate,
+            normalized_start=start,
+            normalized_end=end,
+            participants=tuple(participants),
+            polarity=polarity,
+            modality=modality,
+            score=0.92 if target_role == "object" else 0.94,
+            temporal_keys=temporal_keys,
+        )
+
+    @staticmethod
+    def _clause_time(
+        text: str, start: int, end: int, temporals: list[TemporalCandidate]
+    ) -> tuple[tuple[int, ...], int, int, bool]:
+        first = bisect_left(temporals, start, key=lambda item: item.normalized_start)
+        last = bisect_left(temporals, end, lo=first, key=lambda item: item.normalized_start)
+        indexes = [
+            index
+            for index in range(first, last)
+            if temporals[index].normalized_end <= end
+            and temporals[index].expression.time_role != "DOCUMENT"
+        ]
+        if len(indexes) != 1:
+            return (), start, end, bool(indexes)
+        index = indexes[0]
+        temporal = temporals[index]
+        before = text[start : temporal.normalized_start]
+        after = text[temporal.normalized_end : end]
+        prefix = _DATE_PREFIX.search(before)
+        introducer = prefix[0].strip().casefold() if prefix else None
+        if _DOCUMENT_TIME_CONTEXT.search(before):
+            return (), start, end, True
+        if introducer in {"before", "after", "from"}:
+            return (), start, end, True
+        leading = prefix is not None and not before[: prefix.start()].strip()
+        if leading and after.strip():
+            clause = after.removeprefix(",").lstrip()
+            return (
+                (index,),
+                end - len(clause),
+                end,
+                not temporal.expression.resolved,
             )
-        return tuple(claims)
+        if (prefix or temporal.expression.is_relative) and not after.strip():
+            core_end = temporal.normalized_start if prefix is None else start + prefix.start()
+            return (
+                (index,),
+                start,
+                start + len(text[start:core_end].rstrip()),
+                not temporal.expression.resolved,
+            )
+        return (), start, end, True
 
     @staticmethod
     def _mention(
@@ -608,7 +623,7 @@ class StandardEnglishExtractor:
             ):
                 if mention.score < score:
                     upgraded = StandardEnglishExtractor._mention(
-                        key=key,
+                        key=mention.key,
                         start=start,
                         end=end,
                         entity_type=entity_type,
@@ -634,15 +649,13 @@ class StandardEnglishExtractor:
         lowered = text.casefold()
         polarity = (
             Polarity.NEGATED
-            if re.search(r"\b(?:not|never|doesn't|didn't|hasn't|hadn't)\b", lowered)
+            if re.search(r"\b(?:not|never|(?:does|did|has|had|could)n['\u2019]t)\b", lowered)
             else Polarity.AFFIRMED
         )
         if re.search(r"\b(?:allegedly|reportedly)\b", lowered):
             modality = Modality.ALLEGED
-        elif re.search(r"\b(?:may|might|could)\b", lowered):
+        elif re.search(r"\b(?:may|might|could|couldn['\u2019]t)\b", lowered):
             modality = Modality.POSSIBLE
-        elif re.search(r"\bif\b", lowered):
-            modality = Modality.CONDITIONAL
         else:
             modality = Modality.ASSERTED
         return polarity, modality
@@ -658,130 +671,25 @@ class StandardEnglishExtractor:
         return EntityType.PERSON
 
     @staticmethod
-    def _canonical_predicate(verb: str) -> str:
-        return {
-            "approve": "APPROVED",
-            "approved": "APPROVED",
-            "reject": "REJECTED",
-            "rejected": "REJECTED",
-            "authorize": "AUTHORIZED",
-            "authorized": "AUTHORIZED",
-            "sign": "SIGNED",
-            "signed": "SIGNED",
-            "execute": "EXECUTED",
-            "executed": "EXECUTED",
-            "file": "FILED",
-            "filed": "FILED",
-            "submit": "SUBMITTED",
-            "submitted": "SUBMITTED",
-            "pay": "PAID",
-            "paid": "PAID",
-            "transfer": "TRANSFERRED",
-            "transferred": "TRANSFERRED",
-            "purchase": "PURCHASED",
-            "purchased": "PURCHASED",
-            "sell": "SOLD",
-            "sold": "SOLD",
-            "email": "EMAILED",
-            "emailed": "EMAILED",
-            "notify": "NOTIFIED",
-            "notified": "NOTIFIED",
-        }[verb.casefold()]
-
-    @staticmethod
     def _explicit_subject(surface: str) -> bool:
         words = surface.split()
-        if surface.casefold() in {
-            "he",
-            "she",
-            "they",
-            "it",
-            "we",
-            "i",
-            "you",
-            "this",
-            "that",
-        }:
+        if (
+            not words
+            or words[0].title() in _NON_PERSON_FIRST_WORDS
+            or surface.casefold()
+            in {
+                "he",
+                "she",
+                "they",
+                "it",
+                "we",
+                "i",
+                "you",
+                "this",
+                "that",
+            }
+        ):
             return False
         if len(words) >= 2 and all(word[:1].isupper() for word in words):
             return True
         return len(words) == 1 and len(surface) >= 2 and surface.isupper()
-
-    @staticmethod
-    def _normalized_field_ranges(document: Document, field: str) -> tuple[tuple[int, int], ...]:
-        mapping = document.normalized_to_raw
-        ranges: list[tuple[int, int]] = []
-        for segment in document.segments:
-            if segment.kind != "field" or segment.field != field:
-                continue
-            start = bisect.bisect_left(mapping, segment.raw_start)
-            end = bisect.bisect_left(mapping, segment.raw_end)
-            ranges.append((start, end))
-        return tuple(ranges)
-
-    @staticmethod
-    def _find_in_ranges(
-        text: str,
-        needle: str,
-        ranges: tuple[tuple[int, int], ...],
-    ) -> tuple[int, int] | None:
-        for start, end in ranges:
-            position = text.casefold().find(needle.casefold(), start, end)
-            if position >= 0:
-                return position, position + len(needle)
-        return None
-
-    @staticmethod
-    def _string_values(value: object) -> list[str]:
-        if isinstance(value, str):
-            return [value]
-        if isinstance(value, (tuple, list)):
-            items = cast(tuple[object, ...] | list[object], value)
-            return [item for item in items if isinstance(item, str)]
-        return []
-
-    @classmethod
-    def _temporal_indexes_for_fields(
-        cls,
-        document: Document,
-        temporals: list[TemporalCandidate],
-        fields: set[str],
-    ) -> tuple[int, ...]:
-        ranges = [
-            item
-            for field in sorted(fields)
-            for item in cls._normalized_field_ranges(document, field)
-        ]
-        return tuple(
-            index
-            for index, temporal in enumerate(temporals)
-            if any(
-                temporal.normalized_start >= start and temporal.normalized_end <= end
-                for start, end in ranges
-            )
-        )
-
-    @staticmethod
-    def _temporal_indexes_in_range(
-        temporals: list[TemporalCandidate], start: int, end: int
-    ) -> tuple[int, ...]:
-        return tuple(
-            index
-            for index, temporal in enumerate(temporals)
-            if temporal.normalized_start >= start and temporal.normalized_end <= end
-        )
-
-    @classmethod
-    def _temporal_indexes_in_sentence(
-        cls,
-        text: str,
-        temporals: list[TemporalCandidate],
-        start: int,
-        end: int,
-    ) -> tuple[int, ...]:
-        sentence_start = max(text.rfind(".", 0, start), text.rfind("\n", 0, start)) + 1
-        punctuation = [
-            position for token in (".", "\n") if (position := text.find(token, end)) >= 0
-        ]
-        sentence_end = min(punctuation) if punctuation else len(text)
-        return cls._temporal_indexes_in_range(temporals, sentence_start, sentence_end)

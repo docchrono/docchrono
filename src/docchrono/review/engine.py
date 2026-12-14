@@ -1,155 +1,330 @@
 from __future__ import annotations
 
-from collections.abc import Iterable, Mapping
-from typing import Any, Protocol, TypeVar, cast
+from collections.abc import Iterable
+from graphlib import CycleError, TopologicalSorter
+from typing import Protocol, TypeVar
 
 from docchrono.domain import (
     CaseData,
     Claim,
     Entity,
     Event,
-    Mention,
     Relationship,
     ReviewAction,
     ReviewDecision,
+    ReviewItem,
     TemporalExpression,
 )
 from docchrono.domain.ids import stable_id
 from docchrono.errors import ReviewDecisionError
 from docchrono.extraction import ExtractionResult
 from docchrono.resolution import EntityResolver
-from docchrono.review.decisions import expected_decision_id
+from docchrono.resolution.opposing import opposing_items
+from docchrono.review.decisions import distinguish_pending, expected_decision_id
+from docchrono.review.interpretation import apply_interpretation
+
+_INCLUSION = {ReviewAction.ACCEPT, ReviewAction.REJECT}
+_COMBINE = {ReviewAction.GROUP_EVENTS, ReviewAction.MERGE_ENTITIES}
+_UNDO = {ReviewAction.RETRACT, ReviewAction.UNMERGE_ENTITY, ReviewAction.UNGROUP_EVENT}
+_MANUAL = {ReviewAction.ADD_CLAIM, ReviewAction.CORRECT_CLAIM}
 
 
 class ReviewEngine:
-    """Validate and replay review logs into new immutable ``CaseData`` snapshots."""
+    """Apply review logs to their original build, preserving independent decisions."""
 
-    def apply(
-        self,
-        data: CaseData,
-        decisions: Iterable[ReviewDecision],
-    ) -> CaseData:
+    def apply(self, data: CaseData, decisions: Iterable[ReviewDecision]) -> CaseData:
         log = _append_unique(data.review_decisions, tuple(decisions))
-        self.effective_decisions(log)
-        existing_ids = {decision.id for decision in data.review_decisions}
         result = data
-        decision_map = {decision.id: decision for decision in log}
-        for decision in log:
-            if decision.id not in existing_ids:
-                result = self._apply_one(result, decision, decision_map)
-        return result.model_copy(update={"review_decisions": log})
+        for index in range(len(data.review_decisions), len(log)):
+            decision = log[index]
+            if decision.action in _MANUAL and any(
+                d.metadata.get("docchrono_sanitized_text") for d in data.documents
+            ):
+                raise ReviewDecisionError("select new evidence in a full case")
+            result = self._append(result, decision)
+        return result
 
     def replay(
         self,
         base: CaseData,
         decisions: Iterable[ReviewDecision] | None = None,
     ) -> CaseData:
-        if base.review_decisions and decisions is None:
+        if base.review_base is not None or len(base.review_decisions) != base.historical_decisions:
             raise ReviewDecisionError(
-                "replay requires unreviewed base data when no explicit decision log is supplied"
+                "replay requires an unreviewed build or historical checkpoint"
             )
-        log = tuple(decisions) if decisions is not None else base.review_decisions
-        log = _append_unique((), log)
-        self.effective_decisions(log)
-        result = base.model_copy(update={"review_decisions": ()})
-        decision_map = {decision.id: decision for decision in log}
-        for decision in log:
-            result = self._apply_one(result, decision, decision_map)
-        return result.model_copy(update={"review_decisions": log})
+        log = _append_unique(base.review_decisions, tuple(decisions or ()))
+        new = log[base.historical_decisions :]
+        if not new:
+            return base
+        # Only these targets survive every prefix without a change of identity.
+        claims = {c.id for c in base.claims}
+        notes = claims | {doc.id for doc in base.documents}
+        reserved = {t.previous_decision_id for t in base.transfers if not t.decision_id}
+        if all(
+            len(d.target_ids) == 1
+            and d.id not in reserved
+            and (
+                (d.action in _INCLUSION and d.target_ids[0] in claims)
+                or (d.action == ReviewAction.NOTE and d.target_ids[0] in notes)
+            )
+            for d in new
+        ):
+            projected = _project(base, self.effective_decisions(new))
+            return projected.model_copy(update={"review_base": base, "review_decisions": log})
+        result = base
+        for decision in new:
+            result = self._append(result, decision)
+        return result
+
+    def _append(self, current: CaseData, decision: ReviewDecision) -> CaseData:
+        base = current.review_base or current
+        if distinguish_pending(current, decision).id != decision.id:
+            raise ReviewDecisionError("create a fresh decision for this revision")
+        log = (*current.review_decisions, decision)
+        active = self.effective_decisions(log[base.historical_decisions :])
+        _validate_subject(current, decision, active)
+        result = _project(base, active)
+        if decision.id in result.stale_decisions:
+            raise ReviewDecisionError("the target is no longer available for review")
+        return result.model_copy(update={"review_base": base, "review_decisions": log})
 
     def effective_decisions(
-        self,
-        decisions: Iterable[ReviewDecision],
+        self, decisions: Iterable[ReviewDecision]
     ) -> tuple[ReviewDecision, ...]:
+        log = _append_unique((), tuple(decisions))
         active: dict[str, ReviewDecision] = {}
-        seen: set[str] = set()
-        for decision in decisions:
-            self._validate_identity_and_shape(decision)
-            if decision.id in seen:
+        replaced: dict[str, ReviewDecision] = {}
+        by_subject: dict[tuple[str, ...], str] = {}
+        for decision in log:
+            _validate_shape(decision)
+            prior = active.get(decision.supersedes or "")
+            key = _subject(decision)
+            if decision.action in _UNDO:
+                if prior is None:
+                    raise ReviewDecisionError("undo requires an active decision")
+                _validate_undo(decision, prior)
+                del active[prior.id]
+                by_subject.pop(_subject(prior), None)
+                if prior.id in replaced:
+                    restored = replaced[prior.id]
+                    active[restored.id] = restored
+                    by_subject[_subject(restored)] = restored.id
                 continue
-            seen.add(decision.id)
-            conflicts = tuple(
-                current for current in active.values() if _decisions_conflict(current, decision)
-            )
-            if decision.supersedes is None:
-                if conflicts:
-                    ids = ", ".join(item.id for item in conflicts)
-                    raise ReviewDecisionError(
-                        f"decision {decision.id} conflicts with {ids}; set supersedes explicitly"
-                    )
-            else:
-                superseded = active.get(decision.supersedes)
-                if superseded is None:
-                    raise ReviewDecisionError(
-                        f"decision {decision.id} supersedes an unknown or inactive decision "
-                        f"{decision.supersedes}"
-                    )
-                if not _decisions_conflict(superseded, decision):
-                    raise ReviewDecisionError(
-                        f"decision {decision.id} cannot supersede unrelated decision "
-                        f"{superseded.id}"
-                    )
-                other_conflicts = tuple(item for item in conflicts if item.id != superseded.id)
-                if other_conflicts:
-                    ids = ", ".join(item.id for item in other_conflicts)
-                    raise ReviewDecisionError(
-                        f"decision {decision.id} also conflicts with active decisions {ids}"
-                    )
-                del active[superseded.id]
+            if decision.supersedes:
+                if prior is None or _subject(prior) != key:
+                    raise ReviewDecisionError("cannot supersede an unrelated or inactive decision")
+                replaced[decision.id] = prior
+                del active[prior.id]
+            elif key in by_subject:
+                raise ReviewDecisionError("conflicting decision; set supersedes explicitly")
+            by_subject[key] = decision.id
             active[decision.id] = decision
-        return tuple(active.values())
+        return tuple(d for d in log if d.id in active)
 
-    def _validate_identity_and_shape(self, decision: ReviewDecision) -> None:
-        expected = expected_decision_id(decision)
-        if decision.id != expected:
-            raise ReviewDecisionError(
-                f"review decision id {decision.id!r} is not its content-derived id {expected!r}"
-            )
-        if not decision.target_ids or len(set(decision.target_ids)) != len(decision.target_ids):
-            raise ReviewDecisionError("review decision targets must be non-empty and unique")
-        target_count = len(decision.target_ids)
-        if decision.action in {ReviewAction.MERGE_ENTITIES, ReviewAction.GROUP_EVENTS}:
-            if target_count < 2:
-                raise ReviewDecisionError(f"{decision.action.value} requires at least two targets")
-            before = decision.payload.get("before")
-            if not isinstance(before, Mapping):
-                raise ReviewDecisionError(f"{decision.action.value} requires an auditable snapshot")
-        elif target_count != 1:
-            raise ReviewDecisionError(f"{decision.action.value} requires exactly one target")
-        if (
-            decision.action in {ReviewAction.UNMERGE_ENTITY, ReviewAction.UNGROUP_EVENT}
-            and decision.supersedes is None
+
+def _subject(decision: ReviewDecision) -> tuple[str, ...]:
+    if decision.action in _INCLUSION:
+        return ("inclusion", *decision.target_ids)
+    if decision.action in {ReviewAction.ADD_CLAIM, ReviewAction.NOTE}:
+        return (decision.id,)
+    return (decision.action.value, *decision.target_ids)
+
+
+def _validate_shape(decision: ReviewDecision) -> None:
+    if decision.id != expected_decision_id(decision):
+        raise ReviewDecisionError("review decision id does not match its content")
+    targets = decision.target_ids
+    if not targets or len(targets) != len(set(targets)) or any(not t for t in targets):
+        raise ReviewDecisionError("review targets must be nonempty and unique")
+    if decision.action in _COMBINE:
+        if len(targets) < 2:
+            raise ReviewDecisionError("group or merge requires at least two subjects")
+    elif len(targets) != 1:
+        raise ReviewDecisionError("expected a single review subject")
+    if decision.action in {ReviewAction.NOTE, ReviewAction.SET_CANONICAL_NAME}:
+        key = "text" if decision.action == ReviewAction.NOTE else "canonical_name"
+        value = decision.payload.get(key)
+        if not isinstance(value, str) or not value.strip():
+            raise ReviewDecisionError(f"{key} must not be blank")
+    if decision.action == ReviewAction.ASSESS_CONFLICT and decision.payload.get(
+        "assessment"
+    ) not in ("compatible", "potentially_conflicting", "unresolved", "different_events"):
+        raise ReviewDecisionError("unknown assessment")
+
+
+def _validate_undo(decision: ReviewDecision, prior: ReviewDecision) -> None:
+    target = decision.target_ids[0]
+    if decision.action == ReviewAction.RETRACT:
+        valid = target == prior.id
+    elif decision.action == ReviewAction.UNMERGE_ENTITY:
+        valid = prior.action == ReviewAction.MERGE_ENTITIES and target == merged_entity_id(
+            prior.target_ids
+        )
+    else:
+        valid = prior.action == ReviewAction.GROUP_EVENTS and target == grouped_event_id(
+            prior.target_ids
+        )
+    if not valid:
+        raise ReviewDecisionError("undo must identify the decision and its resulting record")
+
+
+def _validate_subject(
+    data: CaseData, decision: ReviewDecision, active: tuple[ReviewDecision, ...]
+) -> None:
+    target = decision.target_ids[0]
+    action = decision.action
+    if action in _INCLUSION:
+        if any(item.id == target for item in data.review_items):
+            raise ReviewDecisionError("use a claim or mention ID for inclusion decisions")
+        if any(
+            d.action == ReviewAction.CORRECT_CLAIM and d.target_ids[0] == target for d in active
         ):
-            raise ReviewDecisionError(
-                f"{decision.action.value} must supersede its grouping decision"
-            )
-        if decision.action == ReviewAction.SET_CANONICAL_NAME:
-            name = decision.payload.get("canonical_name")
-            if not isinstance(name, str) or not name.strip():
-                raise ReviewDecisionError("SET_CANONICAL_NAME requires a non-blank canonical_name")
+            raise ReviewDecisionError("review the current replacement or withdraw its correction")
+    elif action == ReviewAction.KEEP_SEPARATE:
+        item = _find_item(data, target, "entity_merge_candidate")
+        if any(set(item.target_ids) <= set(e.mention_ids) for e in data.entities):
+            raise ReviewDecisionError("undo the merge before keeping these mentions separate")
+    elif action == ReviewAction.CORRECT_CLAIM:
+        if not any(c.id == target for c in data.claims):
+            raise ReviewDecisionError("unknown claim to correct")
+    elif action == ReviewAction.NOTE:
+        if target not in _all_record_ids(data):
+            raise ReviewDecisionError("unknown note target")
+    elif action == ReviewAction.LINK_SOURCES:
+        _validate_source_link(data, decision)
+    elif action == ReviewAction.ACKNOWLEDGE:
+        if not any(
+            t.previous_decision_id == target and t.decision_id is None for t in data.transfers
+        ):
+            raise ReviewDecisionError("unknown revalidation task")
+    elif action == ReviewAction.ASSESS_CONFLICT:
+        _find_item(data, target, "opposing_claims")
 
-    def _apply_one(
-        self,
-        data: CaseData,
-        decision: ReviewDecision,
-        decisions: Mapping[str, ReviewDecision],
-    ) -> CaseData:
-        match decision.action:
-            case ReviewAction.ACCEPT:
-                return _apply_acceptance(data, decision, accepted=True)
-            case ReviewAction.REJECT:
-                return _apply_acceptance(data, decision, accepted=False)
-            case ReviewAction.MERGE_ENTITIES:
-                return _merge_entities(data, decision)
-            case ReviewAction.UNMERGE_ENTITY:
-                return _unmerge_entity(data, decision, decisions)
-            case ReviewAction.SET_CANONICAL_NAME:
-                return _set_canonical_name(data, decision)
-            case ReviewAction.GROUP_EVENTS:
-                return _group_events(data, decision)
-            case ReviewAction.UNGROUP_EVENT:
-                return _ungroup_event(data, decision, decisions)
-        raise ReviewDecisionError(f"unsupported review action: {decision.action}")
+
+def _validate_source_link(data: CaseData, decision: ReviewDecision) -> None:
+    earlier = decision.payload.get("earlier")
+    newer = decision.target_ids[0]
+    ids = {d.id for d in data.documents}
+    if newer not in ids or not isinstance(earlier, str) or earlier not in ids or newer == earlier:
+        raise ReviewDecisionError("select two distinct case documents")
+    if decision.payload.get("relation") not in (
+        "revision_of",
+        "quoted_from",
+        "forwarded_from",
+        "independent",
+    ):
+        raise ReviewDecisionError("unknown source relationship")
+
+
+def _find_item(data: CaseData, target: str, kind: str) -> ReviewItem:
+    for item in data.review_items:
+        if item.id == target and item.kind == kind:
+            return item
+    raise ReviewDecisionError(f"unknown {kind} item")
+
+
+def _project(base: CaseData, decisions: tuple[ReviewDecision, ...]) -> CaseData:
+    data = base
+    stale: set[str] = set()
+    included: dict[str, bool] = {}
+    corrected: set[str] = set()
+    subjects = {c.id for c in data.claims} | {m.id for m in data.mentions}
+    links: TopologicalSorter[str] = TopologicalSorter()
+    for d in decisions:
+        if d.action in _MANUAL:
+            if d.action == ReviewAction.CORRECT_CLAIM:
+                if not any(c.id == d.target_ids[0] for c in data.claims):
+                    stale.add(d.id)
+                    continue
+                corrected.add(d.target_ids[0])
+            data = apply_interpretation(data, d)
+            subjects.update(c.id for c in data.claims)
+        elif d.action in _INCLUSION:
+            target = d.target_ids[0]
+            if target not in subjects:
+                stale.add(d.id)
+                continue
+            included[target] = d.action == ReviewAction.ACCEPT
+        elif d.action == ReviewAction.LINK_SOURCES and d.payload["relation"] != "independent":
+            links.add(d.target_ids[0], str(d.payload["earlier"]))
+    try:
+        links.prepare()
+    except CycleError as error:
+        raise ReviewDecisionError("source relationship cycle") from error
+
+    mentions = tuple(
+        m.model_copy(update={"accepted": included[m.id]}) if m.id in included else m
+        for m in data.mentions
+    )
+    claims = tuple(
+        c.model_copy(update={"accepted": included[c.id]})
+        if c.id in included and c.id not in corrected
+        else c
+        for c in data.claims
+    )
+    if mentions != data.mentions:
+        if base.historical_decisions:
+            raise ReviewDecisionError("rebuild a historical checkpoint before changing mentions")
+        resolution = EntityResolver().resolve(
+            ExtractionResult(evidence_spans=data.evidence_spans, mentions=mentions, claims=claims),
+            config=data.config,
+        )
+        data = data.model_copy(
+            update={
+                "mentions": mentions,
+                "claims": resolution.claims,
+                "entities": resolution.entities,
+                "events": resolution.events,
+                "relationships": resolution.relationships,
+                "review_items": _unique_records((*data.review_items, *resolution.review_items)),
+            }
+        )
+    elif included or data.claims != base.claims:
+        events, relationships = EntityResolver.derive_views(claims)
+        data = data.model_copy(
+            update={"claims": claims, "events": events, "relationships": relationships}
+        )
+
+    separate = {d.target_ids[0] for d in decisions if d.action == ReviewAction.KEEP_SEPARATE}
+    constraints = [set(item.target_ids) for item in data.review_items if item.id in separate]
+    for d in decisions:
+        if d.action in {ReviewAction.MERGE_ENTITIES, ReviewAction.SET_CANONICAL_NAME}:
+            if not set(d.target_ids) <= {e.id for e in data.entities}:
+                stale.add(d.id)
+                continue
+            if d.action == ReviewAction.MERGE_ENTITIES:
+                members = {m for e in data.entities if e.id in d.target_ids for m in e.mention_ids}
+                if any(pair <= members for pair in constraints):
+                    raise ReviewDecisionError("merge would join mentions marked keep separate")
+                data = _merge_entities(data, d)
+            else:
+                data = _set_canonical_name(data, d)
+    for d in decisions:
+        if d.action == ReviewAction.GROUP_EVENTS:
+            if not set(d.target_ids) <= {event.id for event in data.events}:
+                stale.add(d.id)
+                continue
+            data = _group_events(data, d)
+    opposing = opposing_items(
+        data.claims,
+        data.mentions,
+        limit=data.config.max_resolution_candidates,
+        separate={frozenset(pair) for pair in constraints},
+    )
+    retained = tuple(i for i in data.review_items if i.kind != "opposing_claims")
+    current_ids = {item.id for item in opposing}
+    stale.update(
+        d.id
+        for d in decisions
+        if d.action == ReviewAction.ASSESS_CONFLICT and d.target_ids[0] not in current_ids
+    )
+    data = data.model_copy(update={"review_items": _unique_records((*retained, *opposing))})
+    records = _all_record_ids(data)
+    stale.update(
+        d.id for d in decisions if d.action == ReviewAction.NOTE and d.target_ids[0] not in records
+    )
+    return data.model_copy(update={"stale_decisions": tuple(sorted(stale))})
 
 
 def merged_entity_id(target_ids: Iterable[str]) -> str:
@@ -179,109 +354,12 @@ def _append_unique(
     return tuple(result)
 
 
-def _decisions_conflict(left: ReviewDecision, right: ReviewDecision) -> bool:
-    left_targets = set(left.target_ids)
-    right_targets = set(right.target_ids)
-    if left.id == right.id:
-        return False
-    if left.action in {ReviewAction.ACCEPT, ReviewAction.REJECT} and right.action in {
-        ReviewAction.ACCEPT,
-        ReviewAction.REJECT,
-    }:
-        return bool(left_targets & right_targets)
-    if left.action == right.action == ReviewAction.SET_CANONICAL_NAME:
-        return bool(left_targets & right_targets)
-    if left.action == right.action == ReviewAction.MERGE_ENTITIES:
-        return bool(left_targets & right_targets)
-    if left.action == right.action == ReviewAction.GROUP_EVENTS:
-        return bool(left_targets & right_targets)
-    if left.action == right.action == ReviewAction.UNMERGE_ENTITY:
-        return bool(left_targets & right_targets)
-    if left.action == right.action == ReviewAction.UNGROUP_EVENT:
-        return bool(left_targets & right_targets)
-    inverse_pairs = {
-        (ReviewAction.MERGE_ENTITIES, ReviewAction.UNMERGE_ENTITY),
-        (ReviewAction.UNMERGE_ENTITY, ReviewAction.MERGE_ENTITIES),
-        (ReviewAction.GROUP_EVENTS, ReviewAction.UNGROUP_EVENT),
-        (ReviewAction.UNGROUP_EVENT, ReviewAction.GROUP_EVENTS),
-    }
-    return (left.action, right.action) in inverse_pairs and (
-        left.id == right.supersedes or right.id == left.supersedes
-    )
-
-
-def _apply_acceptance(
-    data: CaseData,
-    decision: ReviewDecision,
-    *,
-    accepted: bool,
-) -> CaseData:
-    target_id = decision.target_ids[0]
-    item = next((item for item in data.review_items if item.id == target_id), None)
-    target_ids = set(item.target_ids) if item is not None else {target_id}
-    mention_ids = target_ids & {mention.id for mention in data.mentions}
-    claim_ids = target_ids & {claim.id for claim in data.claims}
-    if item is not None and item.kind == "entity_merge_candidate":
-        raise ReviewDecisionError(
-            "entity merge candidates must be resolved with merge_entities(), not accept/reject"
-        )
-    changed = False
-    mentions: list[Mention] = []
-    for mention in data.mentions:
-        if mention.id in mention_ids:
-            mentions.append(mention.model_copy(update={"accepted": accepted}))
-            changed = True
-        else:
-            mentions.append(mention)
-    claims: list[Claim] = []
-    for claim in data.claims:
-        if claim.id in claim_ids:
-            claims.append(claim.model_copy(update={"accepted": accepted}))
-            changed = True
-        else:
-            claims.append(claim)
-    known_ids = _all_record_ids(data)
-    if item is None and target_id not in known_ids:
-        raise ReviewDecisionError(f"unknown accept/reject target: {target_id}")
-    if not changed:
-        raise ReviewDecisionError(f"accept/reject target has no reviewable record: {target_id}")
-
-    updated_mentions = tuple(mentions)
-    updated_claims = tuple(claims)
-    if mention_ids:
-        resolution = EntityResolver().resolve(
-            ExtractionResult(
-                evidence_spans=data.evidence_spans,
-                mentions=updated_mentions,
-                claims=updated_claims,
-            ),
-            config=data.config,
-        )
-        review_items = _unique_records((*data.review_items, *resolution.review_items))
-        return data.model_copy(
-            update={
-                "mentions": updated_mentions,
-                "claims": resolution.claims,
-                "entities": resolution.entities,
-                "events": resolution.events,
-                "relationships": resolution.relationships,
-                "review_items": review_items,
-            }
-        )
-
-    events, relationships = EntityResolver.derive_views(updated_claims)
-    return data.model_copy(
-        update={"claims": updated_claims, "events": events, "relationships": relationships}
-    )
-
-
 def _merge_entities(data: CaseData, decision: ReviewDecision) -> CaseData:
     target_ids = set(decision.target_ids)
     entities = tuple(entity for entity in data.entities if entity.id in target_ids)
     if {entity.id for entity in entities} != target_ids:
         missing = sorted(target_ids - {entity.id for entity in entities})
         raise ReviewDecisionError(f"cannot merge unknown entity ids: {', '.join(missing)}")
-    _verify_snapshot_entities(decision, entities)
     types = {entity.type for entity in entities}
     if len(types) != 1:
         raise ReviewDecisionError("entities with different types cannot be merged")
@@ -346,39 +424,6 @@ def _merge_entities(data: CaseData, decision: ReviewDecision) -> CaseData:
     )
 
 
-def _unmerge_entity(
-    data: CaseData,
-    decision: ReviewDecision,
-    decisions: Mapping[str, ReviewDecision],
-) -> CaseData:
-    source = decisions.get(decision.supersedes or "")
-    if source is None or source.action != ReviewAction.MERGE_ENTITIES:
-        raise ReviewDecisionError("UNMERGE_ENTITY must supersede a MERGE_ENTITIES decision")
-    merged_id = merged_entity_id(source.target_ids)
-    if decision.target_ids != (merged_id,):
-        raise ReviewDecisionError(f"UNMERGE_ENTITY target must be merged entity id {merged_id}")
-    if not any(entity.id == merged_id for entity in data.entities):
-        raise ReviewDecisionError(f"merged entity does not exist: {merged_id}")
-
-    entities = _snapshot_entities(source)
-    claims = _snapshot_claims(source)
-    events = _snapshot_events(source)
-    relationships = _snapshot_relationships(source)
-    remaining_relationships = tuple(
-        relationship
-        for relationship in data.relationships
-        if relationship.source_id != merged_id and relationship.target_id != merged_id
-    )
-    return data.model_copy(
-        update={
-            "entities": _restore_by_id(data.entities, entities, remove_ids={merged_id}),
-            "claims": _restore_by_id(data.claims, claims),
-            "events": _restore_by_id(data.events, events),
-            "relationships": _restore_by_id(remaining_relationships, relationships),
-        }
-    )
-
-
 def _set_canonical_name(data: CaseData, decision: ReviewDecision) -> CaseData:
     target_id = decision.target_ids[0]
     canonical_name = decision.payload["canonical_name"]
@@ -413,7 +458,6 @@ def _group_events(data: CaseData, decision: ReviewDecision) -> CaseData:
     if {event.id for event in events} != target_ids:
         missing = sorted(target_ids - {event.id for event in events})
         raise ReviewDecisionError(f"cannot group unknown event ids: {', '.join(missing)}")
-    _verify_snapshot_events(decision, events)
     event_types = {event.type for event in events}
     if len(event_types) != 1:
         raise ReviewDecisionError("events with different types cannot be grouped")
@@ -438,34 +482,6 @@ def _group_events(data: CaseData, decision: ReviewDecision) -> CaseData:
         for relationship in data.relationships
     )
     return data.model_copy(update={"events": updated_events, "relationships": relationships})
-
-
-def _ungroup_event(
-    data: CaseData,
-    decision: ReviewDecision,
-    decisions: Mapping[str, ReviewDecision],
-) -> CaseData:
-    source = decisions.get(decision.supersedes or "")
-    if source is None or source.action != ReviewAction.GROUP_EVENTS:
-        raise ReviewDecisionError("UNGROUP_EVENT must supersede a GROUP_EVENTS decision")
-    group_id = grouped_event_id(source.target_ids)
-    if decision.target_ids != (group_id,):
-        raise ReviewDecisionError(f"UNGROUP_EVENT target must be grouped event id {group_id}")
-    if not any(event.id == group_id for event in data.events):
-        raise ReviewDecisionError(f"grouped event does not exist: {group_id}")
-    events = _snapshot_events(source)
-    relationships = _snapshot_relationships(source)
-    remaining_relationships = tuple(
-        relationship
-        for relationship in data.relationships
-        if relationship.source_id != group_id and relationship.target_id != group_id
-    )
-    return data.model_copy(
-        update={
-            "events": _restore_by_id(data.events, events, remove_ids={group_id}),
-            "relationships": _restore_by_id(remaining_relationships, relationships),
-        }
-    )
 
 
 def _remap_claim_entities(claim: Claim, old_ids: set[str], new_id: str) -> Claim:
@@ -547,64 +563,6 @@ def _unique_temporals(events: tuple[Event, ...]) -> tuple[TemporalExpression, ..
             key = stable_id("temporal", temporal)
             by_content[key] = temporal
     return tuple(by_content[key] for key in sorted(by_content))
-
-
-def _verify_snapshot_entities(decision: ReviewDecision, current: tuple[Entity, ...]) -> None:
-    snapshot = _snapshot_entities(decision)
-    if tuple(item.model_dump(mode="json") for item in snapshot) != tuple(
-        item.model_dump(mode="json") for item in sorted(current, key=lambda item: item.id)
-    ):
-        raise ReviewDecisionError("entity merge snapshot does not match current entities")
-
-
-def _verify_snapshot_events(decision: ReviewDecision, current: tuple[Event, ...]) -> None:
-    snapshot = _snapshot_events(decision)
-    if tuple(item.model_dump(mode="json") for item in snapshot) != tuple(
-        item.model_dump(mode="json") for item in sorted(current, key=lambda item: item.id)
-    ):
-        raise ReviewDecisionError("event group snapshot does not match current events")
-
-
-def _snapshot_entities(decision: ReviewDecision) -> tuple[Entity, ...]:
-    return tuple(Entity.model_validate(item) for item in _snapshot_section(decision, "entities"))
-
-
-def _snapshot_claims(decision: ReviewDecision) -> tuple[Claim, ...]:
-    return tuple(Claim.model_validate(item) for item in _snapshot_section(decision, "claims"))
-
-
-def _snapshot_events(decision: ReviewDecision) -> tuple[Event, ...]:
-    return tuple(Event.model_validate(item) for item in _snapshot_section(decision, "events"))
-
-
-def _snapshot_relationships(decision: ReviewDecision) -> tuple[Relationship, ...]:
-    return tuple(
-        Relationship.model_validate(item) for item in _snapshot_section(decision, "relationships")
-    )
-
-
-def _snapshot_section(decision: ReviewDecision, name: str) -> tuple[object, ...]:
-    before = decision.payload.get("before")
-    if not isinstance(before, Mapping):
-        raise ReviewDecisionError(f"decision {decision.id} has no before snapshot")
-    typed_before = cast("Mapping[str, object]", before)
-    raw = typed_before.get(name, ())
-    if not isinstance(raw, (list, tuple)):
-        raise ReviewDecisionError(f"decision {decision.id} snapshot section {name!r} is invalid")
-    return tuple(cast("list[object] | tuple[object, ...]", raw))
-
-
-def _restore_by_id(
-    current: tuple[Any, ...],
-    originals: tuple[Any, ...],
-    *,
-    remove_ids: set[str] | None = None,
-) -> tuple[Any, ...]:
-    original_ids = {item.id for item in originals}
-    removed = remove_ids or set()
-    combined = [item for item in current if item.id not in original_ids and item.id not in removed]
-    combined.extend(originals)
-    return tuple(sorted(combined, key=lambda item: item.id))
 
 
 def _all_record_ids(data: CaseData) -> set[str]:

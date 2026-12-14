@@ -30,6 +30,7 @@ from docchrono.extraction.contracts import (
     ResolutionCandidate,
     ResolutionResult,
 )
+from docchrono.resolution.opposing import opposing_items, overlap
 
 _STRUCTURED_IDENTIFIER = re.compile(
     r"^(?P<scheme>email|case|contract|invoice|payment|account|claim|order):(?P<value>.+)$",
@@ -46,6 +47,7 @@ _NON_ALNUM = re.compile(r"[^\w]+", re.UNICODE)
 class _PairScore:
     score: float
     reasons: tuple[str, ...]
+    scoped_match: bool = False
 
 
 class _UnionFind:
@@ -73,7 +75,7 @@ class EntityResolver:
     """Conservative, explainable entity resolution and derived views."""
 
     name = "docchrono.entity-resolver"
-    version = "1"
+    version = "2"
 
     def resolve(
         self,
@@ -107,7 +109,9 @@ class EntityResolver:
                         == evidence_document.get(right.evidence_span_id)
                     ),
                 )
-                auto_merged = pair.score >= effective_config.auto_merge_threshold
+                auto_merged = (
+                    pair.scoped_match and pair.score >= effective_config.auto_merge_threshold
+                )
                 if auto_merged:
                     union.union(left.id, right.id)
                 candidates.append(
@@ -119,11 +123,7 @@ class EntityResolver:
                         auto_merged=auto_merged,
                     )
                 )
-                if (
-                    effective_config.review_threshold
-                    <= pair.score
-                    < effective_config.auto_merge_threshold
-                ):
+                if not auto_merged and pair.score >= effective_config.review_threshold:
                     review_items.append(
                         ReviewItem(
                             id=stable_id("review", "entity-pair", left.id, right.id, pair.score),
@@ -169,6 +169,11 @@ class EntityResolver:
             for claim in sorted(extraction.claims, key=lambda item: item.id)
         )
         events, relationships = self.derive_views(resolved_claims)
+        review_items.extend(
+            opposing_items(
+                resolved_claims, tuple(mentions), limit=effective_config.max_resolution_candidates
+            )
+        )
         return ResolutionResult(
             entities=tuple(sorted(entities, key=lambda item: item.id)),
             claims=resolved_claims,
@@ -206,7 +211,21 @@ class EntityResolver:
                 and left_identifier.group("value").casefold()
                 == right_identifier.group("value").casefold()
             ):
-                return _PairScore(1.0, ("exact durable identifier",))
+                if left.issuer != right.issuer or dict(left.identity_attributes) != dict(
+                    right.identity_attributes
+                ):
+                    return _PairScore(1.0, ("conflicting issuer or identity attributes",))
+                if left.entity_type not in {EntityType.OTHER, EntityType.DOCUMENT}:
+                    return _PairScore(1.0, ("identifier alone cannot identify this subject",))
+                if left_identifier["scheme"].lower() == "email":
+                    return _PairScore(
+                        1.0, ("same mailbox observation",), left.entity_type == EntityType.OTHER
+                    )
+                if left.issuer is None:
+                    return _PairScore(1.0, ("matching identifier without issuer",))
+                return _PairScore(
+                    1.0, ("exact identifier with matching issuer and attributes",), True
+                )
             return _PairScore(0.0, ("different durable identifiers",))
 
         left_name = cls._normalize_name(left.normalized_text)
@@ -454,7 +473,11 @@ class EntityResolver:
                 type=predicate,
                 supporting_claim_ids=tuple(sorted(claim.id for claim in support_claims)),
                 opposing_claim_ids=tuple(
-                    sorted(claim.id for claim in opposing.get((source, target, predicate), ()))
+                    sorted(
+                        claim.id
+                        for claim in opposing.get((source, target, predicate), ())
+                        if any(overlap(claim, support) for support in support_claims)
+                    )
                 ),
                 score=max(claim.score for claim in support_claims),
             )

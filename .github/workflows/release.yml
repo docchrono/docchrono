@@ -11,22 +11,38 @@ jobs:
   build:
     name: Build and verify distributions
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      actions: read
     steps:
       - name: Check out release source
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           ref: ${{ github.event.release.tag_name }}
           persist-credentials: false
+      - name: Require successful main CI for the tagged commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          commit=$(git rev-parse HEAD)
+          result=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/ci.yml/runs?branch=main&event=push&head_sha=$commit&per_page=1" --jq '.workflow_runs[0].conclusion')
+          if [ "$result" != success ]; then
+            echo "::error::No successful main CI run for $commit"
+            exit 1
+          fi
       - name: Set up Python
         uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
         with:
           python-version: "3.13"
           cache: pip
       - name: Install package and release tools
-        run: python -m pip install -e ".[dev]"
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -e ".[dev]"
       - name: Verify tag and project version
         env:
           RELEASE_TAG: ${{ github.event.release.tag_name }}
+          RELEASE_PRERELEASE: ${{ github.event.release.prerelease }}
         run: python scripts/verify_release.py "$RELEASE_TAG"
       - name: Run quality gates
         run: |
@@ -45,6 +61,9 @@ jobs:
         run: |
           python -m pip install --force-reinstall dist/*.whl
           python -I -c "import docchrono; assert docchrono.__version__"
+          python -I -m pytest -q tests/test_cli_json_contract.py tests/test_contract_review.py tests/persistence/test_migration.py tests/test_workbench.py tests/test_source_times.py
+          python -I examples/custom-loader/run.py
+          python -I examples/custom-extractor/run.py
       - name: Upload distributions
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7
         with:

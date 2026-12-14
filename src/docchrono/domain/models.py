@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from collections.abc import Iterator, Mapping, Sequence
 from dataclasses import dataclass
+from datetime import UTC, datetime
 from itertools import pairwise
 from typing import Any, Literal, cast, overload
 
@@ -313,6 +314,31 @@ class Mention(FrozenModel):
     extractor_version: str
     score: float = Field(ge=0.0, le=1.0)
     accepted: bool = True
+    issuer: str | None = Field(default=None, min_length=1)
+    identity_attributes: tuple[tuple[str, str], ...] = ()
+
+    @model_validator(mode="after")
+    def validate_identity(self) -> Mention:
+        if self.issuer is not None and not self.issuer.strip():
+            raise ValueError("identifier issuer must not be blank")
+        keys = [key for key, _ in self.identity_attributes]
+        if len(keys) != len(set(keys)) or any(
+            not key.strip() or not value.strip() for key, value in self.identity_attributes
+        ):
+            raise ValueError("identity attributes need distinct keys and nonempty values")
+        return self
+
+
+def ordered_time(value: str) -> str:
+    """Compare zoned instants in UTC and leave calendar dates as written."""
+    if len(value) > 10:
+        try:
+            clock = datetime.fromisoformat(value)
+            if clock.tzinfo is not None:
+                return clock.astimezone(UTC).isoformat(timespec="microseconds")
+        except (ValueError, OverflowError):
+            pass
+    return value
 
 
 class TemporalExpression(FrozenModel):
@@ -324,6 +350,26 @@ class TemporalExpression(FrozenModel):
     is_relative: bool = False
     resolved: bool = False
     evidence_span_id: str | None = None
+    time_role: Literal["EVENT", "DOCUMENT", "UNATTRIBUTED"] = "UNATTRIBUTED"
+    anchor_source: str | None = None
+    anchor_text: str | None = None
+    anchor_raw_span: tuple[int, int] | None = None
+    source_offset: str | None = None
+    unresolved_reason: str | None = None
+
+    def matches_anchor(self, document: Document) -> bool:
+        if self.anchor_raw_span is None:
+            return True
+        start, end = self.anchor_raw_span
+        return (
+            0 <= start < end
+            and self.anchor_text is not None
+            and len(self.anchor_text) == end - start
+            and (
+                document.metadata.get("docchrono_sanitized_text") is True
+                or document.raw_text[start:end] == self.anchor_text
+            )
+        )
 
 
 class ClaimParticipant(FrozenModel):
@@ -437,6 +483,8 @@ class ReviewDecision(FrozenModel):
     payload: Mapping[str, Any] = Field(default_factory=dict)
     reason: str | None = None
     supersedes: str | None = None
+    actor: str | None = None
+    recorded_at: datetime | None = None
 
     @field_validator("payload", mode="after")
     @classmethod
@@ -462,6 +510,8 @@ class DocumentBuildResult(FrozenModel):
     completed_stage: BuildStage | None = None
     failures: tuple[DocumentFailure, ...] = ()
     warnings: tuple[str, ...] = ()
+    interpretation: Literal["events", "no_events", "ambiguous", "failed", "unknown"] = "unknown"
+    abstention_span_ids: tuple[str, ...] = ()
 
     @property
     def succeeded(self) -> bool:
@@ -469,7 +519,8 @@ class DocumentBuildResult(FrozenModel):
 
 
 class BuildManifest(FrozenModel):
-    schema_version: str = "1.0"
+    schema_version: str = "2.0"
+    identity_policy: str = "conservative-v2"
     docchrono_version: str
     python_version: str
     platform: str
@@ -535,12 +586,28 @@ class CaseConfig(FrozenModel):
         return self
 
 
+class LineageLink(FrozenModel):
+    kind: Literal["document", "entity", "claim", "event"]
+    previous: tuple[str, ...]
+    current: tuple[str, ...]
+    relation: Literal["unchanged", "added", "removed", "replaced", "merged", "split", "ambiguous"]
+
+
+class Transfer(FrozenModel):
+    previous_decision_id: str
+    decision_id: str | None = None
+    reason: str
+    action: ReviewAction
+    previous_targets: tuple[str, ...]
+
+
 class CaseData(FrozenModel):
-    schema_version: str = "1.0"
+    schema_version: str = "2.0"
     config: CaseConfig
     source_references: tuple[SourceReference, ...] = ()
     documents: tuple[Document, ...] = ()
     evidence_spans: tuple[EvidenceSpan, ...] = ()
+    source_times: tuple[TemporalExpression, ...] = ()
     mentions: tuple[Mention, ...] = ()
     claims: tuple[Claim, ...] = ()
     entities: tuple[Entity, ...] = ()
@@ -549,3 +616,10 @@ class CaseData(FrozenModel):
     review_items: tuple[ReviewItem, ...] = ()
     review_decisions: tuple[ReviewDecision, ...] = ()
     report: BuildReport
+    migrated_from: Literal["1.0"] | None = None
+    historical_decisions: int = Field(default=0, ge=0)
+    parent_revision: str | None = Field(default=None, pattern=r"^revision_[0-9a-f]{24}$")
+    lineage: tuple[LineageLink, ...] = ()
+    transfers: tuple[Transfer, ...] = ()
+    review_base: CaseData | None = Field(default=None, exclude=True, repr=False)
+    stale_decisions: tuple[str, ...] = Field(default=(), exclude=True)

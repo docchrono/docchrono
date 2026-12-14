@@ -57,7 +57,7 @@ An uncertain automated interpretation offered for human judgment.
 _Avoid_: Error, task
 
 **Review Decision**:
-An auditable and reversible human judgment that takes precedence over automated interpretation.
+A recorded action applied to a case snapshot. Its actor can be a person or a script. Actions since the last checkpoint can be withdrawn.
 _Avoid_: Override, correction
 
 **Extraction Score**:

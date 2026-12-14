@@ -1,0 +1,2819 @@
+{
+  "schema_version": "1",
+  "dataset_version": "1.0.0",
+  "annotation_status": "proposed",
+  "omissions": [
+    "Sources are short English-language passages. Complete naturally authored documents, OCR, attachments, and non-English material are outside this version.",
+    "One unsupported text source and one malformed PDF control are included in document coverage. Positive labels on unsupported input count as misses.",
+    "Labels were drafted with the corpus and have no independent human adjudication. Both splits ship in the repository.",
+    "Intentional repeat accounts with different surrounding material remain in the same family and may each carry an event label."
+  ],
+  "cases": [
+    {
+      "id": "lantern-grant",
+      "family": "lantern-grant",
+      "split": "development",
+      "origin": "synthetic",
+      "sources": [
+        {
+          "id": "panel-decision",
+          "format": "md",
+          "text": "# Decision log\n\nEvidence submitted March 8, 2024.\n\nOn March 12, 2024, the Lantern Panel approved the library grant.\n",
+          "events": [
+            {
+              "id": "event-1",
+              "predicate": "APPROVED",
+              "quote": "On March 12, 2024, the Lantern Panel approved the library grant",
+              "roles": [
+                {
+                  "role": "actor",
+                  "text": "Lantern Panel"
+                }
+              ],
+              "time": [
+                {
+                  "precision": "DAY",
+                  "start": "2024-03-12",
+                  "end": "2024-03-12"
+                }
+              ],
+              "polarity": "AFFIRMED",
+              "modality": "ASSERTED"
+            }
+          ]
+        },
+        {
+          "id": "finance-note",
+          "format": "txt",
+          "text": "Copper Finch Fund paid the first installment on March 20, 2024.\n",
+          "events": [
+            {
+              "id": "event-1",
+              "predicate": "PAID",
+              "quote": "Copper Finch Fund paid the first installment on March 20, 2024",
+              "roles": [
+                {
+                  "role": "actor",
+                  "text": "Copper Finch Fund"
+                }
+              ],
+              "time": [
+                {
+                  "precision": "DAY",
+                  "start": "2024-03-20",
+                  "end": "2024-03-20"
+                }
+              ],
+              "polarity": "AFFIRMED",
+              "modality": "ASSERTED"
+            }
+          ]
+        },
+        {
+          "id": "meeting",
+          "format": "txt",
+          "text": "On 2024-03-07, Ana Pike met with Imani Reed.\n",
+          "events": [
+            {
+              "id": "event-1",
+              "predicate": "MET",
+              "quote": "Ana Pike met with Imani Reed",
+              "roles": [
+                {
+                  "role": "participant",
+                  "text": "Ana Pike"
+                },
+                {
+                  "role": "participant",
+                  "text": "Imani Reed"
+                }
+              ],
+              "time": [
+                {
+                  "precision": "DAY",
+                  "start": "2024-03-07",
+                  "end": "2024-03-07"
+                }
+              ],
+              "polarity": "AFFIRMED",
+              "modality": "ASSERTED"
+            }
+          ]
+        },
+        {
+          "id": "award-letter",
+          "format": "txt",
+          "text": "Reference dates are on the award sheet.\n\nLantern Panel notified River Archive about its award.\n",
+          "events": [
+            {
+              "id": "event-1",
+              "predicate": "NOTIFIED",
+              "quote": "Lantern Panel notified River Archive about its award",
+              "roles": [
+                {
+                  "role": "actor",
+                  "text": "Lantern Panel"
+                },
+                {
+                  "role": "object",
+                  "text": "River Archive"
+                }
+              ],
+              "time": [],
+              "polarity": "AFFIRMED",
+              "modality": "ASSERTED"
+            }
+          ]
+        },
+        {
+          "id": "denial",
+          "format": "txt",
+          "text": "Lantern Panel did not approve the furniture request.\n",
+          "events": [
+            {
+              "id": "event-1",
+              "predicate": "APPROVED",
+              "quote": "Lantern Panel did not approve the furniture request",
+              "roles": [
+                {
+                  "role": "actor",
+                  "text": "Lantern Panel"
+                }
+              ],
+              "time": [],
+              "polarity": "NEGATED",
+              "modality": "ASSERTED"
+            }
+          ]
+        },
+        {
+          "id": "handover",
+          "format": "txt",
+          "text": "The access plan was submitted by River Archive on 2024-04-02.\n",
+          "events": [
+            {
+              "id": "event-1",
+              "predicate": "SUBMITTED",
+              "quote": "The access plan was submitted by River Archive on 2024-04-02",
+              "roles": [
+                {
+                  "role": "actor",
+                  "text": "River Archive"
+                }
+              ],
+              "time": [
+                {
+                  "precision": "DAY",
+                  "start": "2024-04-02",
+                  "end": "2024-04-02"
+                }
+              ],
+              "polarity": "AFFIRMED",
+              "modality": "ASSERTED"
+            }
+          ]
+        },
+        {
+          "id": "budget-template",
+          "format": "md",
+          "text": "Expected amount: ____\nApproval signature: ____\nUse this sheet for the next cycle.\n",
+          "events": [],
+          "control": "no_events"
+        },
+        {
+          "id": "distribution",
+          "format": "eml",
+          "text": "From: Lantern Panel <panel@example.test>\nTo: Clerk <clerk@example.test>\nCc: Ledger <ledger@example.test>\nDate: Fri, 22 Mar 2024 15:10:00 +0000\nSubject: Reference copy\n\nFor your records only.\n",
+          "events": [],
+          "control": "header_only",
+          "forbidden_predicates": [
+            "EMAIL_SENT",
+            "SENT",
+            "RECEIVED"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tidegate-repair",
+      "family": "tidegate-repair",
+      "split": "development",
+      "origin": "synthetic",
+      "sources": [
+        {
+          "id": "work-order",
+          "format": "txt",
+          "text": "Harbor Works authorized the quay repair on 2023-09-04.\n",
+          "events": [
+            {
+              "id": "event-1",
+              "predicate": "AUTHORIZED",
+              "quote": "Harbor Works authorized the quay repair on 2023-09-04",
+              "roles": [
+                {
+                  "role": "actor",
+                  "text": "Harbor Works"
+                }
+              ],
+              "time": [
+                {
+                  "precision": "DAY",
+                  "start": "2023-09-04",
+                  "end": "2023-09-04"
+                }
+              ],
+              "polarity": "AFFIRMED",
+              "modality": "ASSERTED"
+            }
+          ]
+        },
+        {
+          "id": "change-order",
+          "format": "txt",
+          "text": "A change order bears Lena Moss's signature, dated September 11, 2023.\n",
+          "events": [
+            {
+              "id": "event-1",
+              "predicate": "SIGNED",
+              "quote": "A change order bears Lena Moss's signature, dated September 11, 2023",
+              "roles": [
+                {
+                  "role": "actor",
+                  "text": "Lena Moss"
+                }
+              ],
+              "time": [
+                {
+                  "precision": "DAY",
+                  "start": "2023-09-11",
+                  "end": "2023-09-11"
+                }
+              ],
+              "polarity": "AFFIRMED",
+              "modality": "ASSERTED"
+            }
+          ]
+        },
+        {
+          "id": "delay-entry",
+          "format": "txt",
+          "text": "Warehouse ledger\nRavi Holt never transferred the spare pump. It is still on rack C.\n",
+          "events": [
+            {
+              "id": "event-1",
+              "predicate": "TRANSFERRED",
+              "quote": "Ravi Holt never transferred the spare pump",
+              "roles": [
+                {
+                  "role": "actor",
+                  "text": "Ravi Holt"
+                }
+              ],
+              "time": [],
+              "polarity": "NEGATED",
+              "modality": "ASSERTED"
+            }
+          ]
+        },
+        {
+          "id": "inspection",
+          "format": "txt",
+          "text": "At dawn on September 18, 2023, Harbor Works inspected the inner gate.\n",
+          "events": [
+            {
+              "id": "event-1",
+              "predicate": "INSPECTED",
+              "quote": "At dawn on September 18, 2023, Harbor Works inspected the inner gate",
+              "roles": [
+                {
+                  "role": "actor",
+                  "text": "Harbor Works"
+                }
+              ],
+              "time": [
+                {
+                  "precision": "DAY",
+                  "start": "2023-09-18",
+                  "end": "2023-09-18"
+                }
+              ],
+              "polarity": "AFFIRMED",
+              "modality": "ASSERTED"
+            }
+          ]
+        },
+        {
+          "id": "weather-memo",
+          "format": "txt",
+          "text": "The inner gate might be closed next Tuesday.\n",
+          "events": [
+            {
+              "id": "event-1",
+              "predicate": "CLOSED",
+              "quote": "The inner gate might be closed next Tuesday",
+              "roles": [],
+              "time": [
+                {
+                  "precision": "UNRESOLVED"
+                }
+              ],
+              "polarity": "AFFIRMED",
+              "modality": "POSSIBLE"
+            }
+          ]
+        },
+        {
+          "id": "repair-diary",
+          "format": "txt",
+          "text": "The repair started on September 20, 2023. A dry test followed on September 26, 2023.\n",
+          "events": [
+            {
+              "id": "event-1",
+              "predicate": "STARTED",
+              "quote": "The repair started on September 20, 2023",
+              "roles": [],
+              "time": [
+                {
+                  "precision": "DAY",
+                  "start": "2023-09-20",
+                  "end": "2023-09-20"
+                }
+              ],
+              "polarity": "AFFIRMED",
+              "modality": "ASSERTED"
+            },
+            {
+              "id": "event-2",
+              "predicate": "TESTED",
+              "quote": "A dry test followed on September 26, 2023",
+              "roles": [],
+              "time": [
+                {
+                  "precision": "DAY",
+                  "start": "2023-09-26",
+                  "end": "2023-09-26"
+                }
+              ],
+              "polarity": "AFFIRMED",
+              "modality": "ASSERTED"
+            }
+          ]
+        },
+        {
+          "id": "inspection-form",
+          "format": "md",
+          "text": "The marks under inspected, signed, and paid are column labels. Each row is blank.\n",
+          "events": [],
+          "control": "no_events"
+        },
+        {
+          "id": "external-ledger",
+          "format": "dat",
+          "text": "Lena Moss paid the crane hire charge on 2023-10-02.\n",
+          "events": [
+            {
+              "id": "event-1",
+              "predicate": "PAID",
+              "quote": "Lena Moss paid the crane hire charge on 2023-10-02",
+              "roles": [
+                {
+                  "role": "actor",
+                  "text": "Lena Moss"
+                }
+              ],
+              "time": [
+                {
+                  "precision": "DAY",
+                  "start": "2023-10-02",
+                  "end": "2023-10-02"
+                }
+              ],
+              "polarity": "AFFIRMED",
+              "modality": "ASSERTED"
+            }
+          ],
+          "control": "unprocessed"
+        }
+      ]
+    },
+    {
+      "id": "glasshouse-loan",
+      "family": "glasshouse-loan",
+      "split": "held_out",
+      "origin": "synthetic",
+      "sources": [
+        {
+          "id": "loan-agreement",
+          "format": "txt",
+          "text": "2024-02-07\n\nGreta Sable signed the loan agreement.\n",
+          "events": [
+            {
+              "id": "event-1",
+              "predicate": "SIGNED",
+              "quote": "Greta Sable signed the loan agreement",
+              "roles": [
+                {
+                  "role": "actor",
+                  "text": "Greta Sable"
+                }
+              ],
+              "time": [
+                {
+                  "precision": "DAY",
+                  "start": "2024-02-07",
+                  "end": "2024-02-07"
+                }
+              ],
+              "polarity": "AFFIRMED",
+              "modality": "ASSERTED"
+            }
+          ]
+        },
+        {
+          "id": "insurance",
+          "format": "txt",
+          "text": "The premium had already been paid by the Green Court Museum on February 8, 2024.\n",
+          "events": [
+            {
+              "id": "event-1",
+              "predicate": "PAID",
+              "quote": "The premium had already been paid by the Green Court Museum on February 8, 2024",
+              "roles": [
+                {
+                  "role": "actor",
+                  "text": "Green Court Museum"
+                }
+              ],
+              "time": [
+                {
+                  "precision": "DAY",
+                  "start": "2024-02-08",
+                  "end": "2024-02-08"
+                }
+              ],
+              "polarity": "AFFIRMED",
+              "modality": "ASSERTED"
+            }
+          ]
+        },
+        {
+          "id": "arrival",
+          "format": "txt",
+          "text": "Crate 8. The glass panels arrived on 2024-03-04. The ticket was printed 2024-03-01.\n",
+          "events": [
+            {
+              "id": "event-1",
+              "predicate": "ARRIVED",
+              "quote": "The glass panels arrived on 2024-03-04",
+              "roles": [],
+              "time": [
+                {
+                  "precision": "DAY",
+                  "start": "2024-03-04",
+                  "end": "2024-03-04"
+                }
+              ],
+              "polarity": "AFFIRMED",
+              "modality": "ASSERTED"
+            }
+          ]
+        },
+        {
+          "id": "packing-log",
+          "format": "txt",
+          "text": "Greta Sable transferred the empty crate to Glassfield Depot.\n",
+          "events": [
+            {
+              "id": "event-1",
+              "predicate": "TRANSFERRED",
+              "quote": "Greta Sable transferred the empty crate to Glassfield Depot",
+              "roles": [
+                {
+                  "role": "actor",
+                  "text": "Greta Sable"
+                },
+                {
+                  "role": "object",
+                  "text": "Glassfield Depot"
+                }
+              ],
+              "time": [],
+              "polarity": "AFFIRMED",
+              "modality": "ASSERTED"
+            }
+          ]
+        },
+        {
+          "id": "gallery-log",
+          "format": "txt",
+          "text": "On March 8, 2024, Greta Sable met with Owen Dell.\n",
+          "events": [
+            {
+              "id": "event-1",
+              "predicate": "MET",
+              "quote": "On March 8, 2024, Greta Sable met with Owen Dell",
+              "roles": [
+                {
+                  "role": "participant",
+                  "text": "Greta Sable"
+                },
+                {
+                  "role": "participant",
+                  "text": "Owen Dell"
+                }
+              ],
+              "time": [
+                {
+                  "precision": "DAY",
+                  "start": "2024-03-08",
+                  "end": "2024-03-08"
+                }
+              ],
+              "polarity": "AFFIRMED",
+              "modality": "ASSERTED"
+            }
+          ]
+        },
+        {
+          "id": "warning",
+          "format": "txt",
+          "text": "The courier says Greta Sable notified the insurer.\n",
+          "events": [
+            {
+              "id": "event-1",
+              "predicate": "NOTIFIED",
+              "quote": "The courier says Greta Sable notified the insurer",
+              "roles": [
+                {
+                  "role": "actor",
+                  "text": "Greta Sable"
+                }
+              ],
+              "time": [],
+              "polarity": "AFFIRMED",
+              "modality": "ALLEGED"
+            }
+          ]
+        },
+        {
+          "id": "stock-card",
+          "format": "txt",
+          "text": "Three sheets of float glass. Unopened packet of brass clips. Lower cabinet.\n",
+          "events": [],
+          "control": "no_events"
+        },
+        {
+          "id": "empty-forward",
+          "format": "eml",
+          "text": "From: Display Desk <display@example.test>\nTo: Loans <loans@example.test>\nBcc: Audit <audit@example.test>\nSubject: Folder index\n\nInventory index.\n",
+          "events": [],
+          "control": "header_only",
+          "forbidden_predicates": [
+            "EMAIL_SENT",
+            "SENT",
+            "RECEIVED"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "brookside-audit",
+      "family": "brookside-audit",
+      "split": "development",
+      "origin": "synthetic",
+      "sources": [
+        {
+          "id": "cover-sheet",
+          "format": "md",
+          "text": "# Audit cover sheet\n\nLark County filed the audit record on 2024-06-03.\n\nTemplate last edited May 20, 2024.\n",
+          "events": [
+            {
+              "id": "event-1",
+              "predicate": "FILED",
+              "quote": "Lark County filed the audit record on 2024-06-03",
+              "roles": [
+                {
+                  "role": "actor",
+                  "text": "Lark County"
+                }
+              ],
+              "time": [
+                {
+                  "precision": "DAY",
+                  "start": "2024-06-03",
+                  "end": "2024-06-03"
+                }
+              ],
+              "polarity": "AFFIRMED",
+              "modality": "ASSERTED"
+            }
+          ]
+        },
+        {
+          "id": "hold-order",
+          "format": "txt",
+          "text": "The purchasing committee turned down the replacement bid in July 2024.\n",
+          "events": [
+            {
+              "id": "event-1",
+              "predicate": "REJECTED",
+              "quote": "The purchasing committee turned down the replacement bid in July 2024",
+              "roles": [
+                {
+                  "role": "actor",
+                  "text": "purchasing committee"
+                }
+              ],
+              "time": [
+                {
+                  "precision": "MONTH",
+                  "start": "2024-07-01",
+                  "end": "2024-07-31"
+                }
+              ],
+              "polarity": "AFFIRMED",
+              "modality": "ASSERTED"
+            }
+          ]
+        },
+        {
+          "id": "receipt",
+          "format": "txt",
+          "text": "Nell Oak purchased two badge printers on 2024-07-11.\n",
+          "events": [
+            {
+              "id": "event-1",
+              "predicate": "PURCHASED",
+              "quote": "Nell Oak purchased two badge printers on 2024-07-11",
+              "roles": [
+                {
+                  "role": "actor",
+                  "text": "Nell Oak"
+                }
+              ],
+              "time": [
+                {
+                  "precision": "DAY",
+                  "start": "2024-07-11",
+                  "end": "2024-07-11"
+                }
+              ],
+              "polarity": "AFFIRMED",
+              "modality": "ASSERTED"
+            }
+          ]
+        },
+        {
+          "id": "exception",
+          "format": "txt",
+          "text": "Nell Oak allegedly executed the backup agreement.\n",
+          "events": [
+            {
+              "id": "event-1",
+              "predicate": "EXECUTED",
+              "quote": "Nell Oak allegedly executed the backup agreement",
+              "roles": [
+                {
+                  "role": "actor",
+                  "text": "Nell Oak"
+                }
+              ],
+              "time": [],
+              "polarity": "AFFIRMED",
+              "modality": "ALLEGED"
+            }
+          ]
+        },
+        {
+          "id": "conditional",
+          "format": "txt",
+          "text": "If the allocations change, Nell Oak may approve the second draw.\n",
+          "events": [
+            {
+              "id": "event-1",
+              "predicate": "APPROVED",
+              "quote": "If the allocations change, Nell Oak may approve the second draw",
+              "roles": [
+                {
+                  "role": "actor",
+                  "text": "Nell Oak"
+                }
+              ],
+              "time": [],
+              "polarity": "AFFIRMED",
+              "modality": "CONDITIONAL"
+            }
+          ]
+        },
+        {
+          "id": "handoff",
+          "format": "txt",
+          "text": "Nell Oak submitted the final expense sheet yesterday.\n",
+          "events": [
+            {
+              "id": "event-1",
+              "predicate": "SUBMITTED",
+              "quote": "Nell Oak submitted the final expense sheet yesterday",
+              "roles": [
+                {
+                  "role": "actor",
+                  "text": "Nell Oak"
+                }
+              ],
+              "time": [
+                {
+                  "precision": "UNRESOLVED"
+                }
+              ],
+              "polarity": "AFFIRMED",
+              "modality": "ASSERTED"
+            }
+          ]
+        },
+        {
+          "id": "glossary",
+          "format": "txt",
+          "text": "Here, executed means signed by both parties. This paragraph defines labels for the reporting form.\n",
+          "events": [],
+          "control": "no_events"
+        },
+        {
+          "id": "field-key",
+          "format": "txt",
+          "text": "Printed ID / Reviewer initials / Review date. Empty entries indicate fields that the next reviewer fills.\n",
+          "events": [],
+          "control": "no_events"
+        }
+      ]
+    },
+    {
+      "id": "aster-course",
+      "family": "aster-course",
+      "split": "held_out",
+      "origin": "synthetic",
+      "sources": [
+        {
+          "id": "registration",
+          "format": "txt",
+          "text": "On February 21, 2024, Ina Morrow submitted her registration.\n",
+          "events": [
+            {
+              "id": "event-1",
+              "predicate": "SUBMITTED",
+              "quote": "On February 21, 2024, Ina Morrow submitted her registration",
+              "roles": [
+                {
+                  "role": "actor",
+                  "text": "Ina Morrow"
+                }
+              ],
+              "time": [
+                {
+                  "precision": "DAY",
+                  "start": "2024-02-21",
+                  "end": "2024-02-21"
+                }
+              ],
+              "polarity": "AFFIRMED",
+              "modality": "ASSERTED"
+            }
+          ]
+        },
+        {
+          "id": "room-note",
+          "format": "md",
+          "text": "Room 4 schedule\nSession two is off as of March 3, 2024. Section one stays as published.\n",
+          "events": [
+            {
+              "id": "event-1",
+              "predicate": "CANCELLED",
+              "quote": "Session two is off as of March 3, 2024",
+              "roles": [],
+              "time": [
+                {
+                  "precision": "DAY",
+                  "start": "2024-03-03",
+                  "end": "2024-03-03"
+                }
+              ],
+              "polarity": "AFFIRMED",
+              "modality": "ASSERTED"
+            }
+          ]
+        },
+        {
+          "id": "attendance",
+          "format": "txt",
+          "text": "March 5, 2024: Jules Fern met with Ina Morrow.\n",
+          "events": [
+            {
+              "id": "event-1",
+              "predicate": "MET",
+              "quote": "Jules Fern met with Ina Morrow",
+              "roles": [
+                {
+                  "role": "participant",
+                  "text": "Jules Fern"
+                },
+                {
+                  "role": "participant",
+                  "text": "Ina Morrow"
+                }
+              ],
+              "time": [
+                {
+                  "precision": "DAY",
+                  "start": "2024-03-05",
+                  "end": "2024-03-05"
+                }
+              ],
+              "polarity": "AFFIRMED",
+              "modality": "ASSERTED"
+            }
+          ]
+        },
+        {
+          "id": "announcement",
+          "format": "txt",
+          "text": "Jules Fern emailed Ina Morrow on March 7, 2024.\n",
+          "events": [
+            {
+              "id": "event-1",
+              "predicate": "EMAILED",
+              "quote": "Jules Fern emailed Ina Morrow on March 7, 2024",
+              "roles": [
+                {
+                  "role": "actor",
+                  "text": "Jules Fern"
+                },
+                {
+                  "role": "object",
+                  "text": "Ina Morrow"
+                }
+              ],
+              "time": [
+                {
+                  "precision": "DAY",
+                  "start": "2024-03-07",
+                  "end": "2024-03-07"
+                }
+              ],
+              "polarity": "AFFIRMED",
+              "modality": "ASSERTED"
+            }
+          ]
+        },
+        {
+          "id": "appeal",
+          "format": "txt",
+          "text": "The deadline exception was rejected by Fold College.\n",
+          "events": [
+            {
+              "id": "event-1",
+              "predicate": "REJECTED",
+              "quote": "The deadline exception was rejected by Fold College",
+              "roles": [
+                {
+                  "role": "actor",
+                  "text": "Fold College"
+                }
+              ],
+              "time": [],
+              "polarity": "AFFIRMED",
+              "modality": "ASSERTED"
+            }
+          ]
+        },
+        {
+          "id": "refund",
+          "format": "txt",
+          "text": "Fold College could pay the refund.\n",
+          "events": [
+            {
+              "id": "event-1",
+              "predicate": "PAID",
+              "quote": "Fold College could pay the refund",
+              "roles": [
+                {
+                  "role": "actor",
+                  "text": "Fold College"
+                }
+              ],
+              "time": [],
+              "polarity": "AFFIRMED",
+              "modality": "POSSIBLE"
+            }
+          ]
+        },
+        {
+          "id": "sample-clause",
+          "format": "txt",
+          "text": "Example prompt: Who approved the report? In this exercise there are no named parties or dates.\n",
+          "events": [],
+          "control": "no_events"
+        },
+        {
+          "id": "coach-log",
+          "format": "txt",
+          "text": "My mentor signed off on the fieldwork.\n",
+          "events": [
+            {
+              "id": "event-1",
+              "predicate": "SIGNED",
+              "quote": "My mentor signed off on the fieldwork",
+              "roles": [],
+              "time": [],
+              "polarity": "AFFIRMED",
+              "modality": "ASSERTED",
+              "status": "unresolved"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "reed-mill-lease",
+      "family": "reed-mill-lease",
+      "split": "development",
+      "origin": "synthetic",
+      "sources": [
+        {
+          "id": "first-key",
+          "format": "txt",
+          "text": "Reed Mill Company transferred the east keys on 2023-05-15.\n",
+          "events": [
+            {
+              "id": "event-1",
+              "predicate": "TRANSFERRED",
+              "quote": "Reed Mill Company transferred the east keys on 2023-05-15",
+              "roles": [
+                {
+                  "role": "actor",
+                  "text": "Reed Mill Company"
+                }
+              ],
+              "time": [
+                {
+                  "precision": "DAY",
+                  "start": "2023-05-15",
+                  "end": "2023-05-15"
+                }
+              ],
+              "polarity": "AFFIRMED",
+              "modality": "ASSERTED"
+            }
+          ]
+        },
+        {
+          "id": "preliminary",
+          "format": "txt",
+          "text": "Pat Kern did not authorize subletting.\n",
+          "events": [
+            {
+              "id": "event-1",
+              "predicate": "AUTHORIZED",
+              "quote": "Pat Kern did not authorize subletting",
+              "roles": [
+                {
+                  "role": "actor",
+                  "text": "Pat Kern"
+                }
+              ],
+              "time": [],
+              "polarity": "NEGATED",
+              "modality": "ASSERTED"
+            }
+          ],
+          "identities": [
+            {
+              "referent": "pat-owner",
+              "quote": "Pat Kern"
+            }
+          ]
+        },
+        {
+          "id": "registry",
+          "format": "txt",
+          "text": "Tenant operations\nPat Kern filed the tenant disclosure. Staff key K-17.\n",
+          "events": [
+            {
+              "id": "event-1",
+              "predicate": "FILED",
+              "quote": "Pat Kern filed the tenant disclosure",
+              "roles": [
+                {
+                  "role": "actor",
+                  "text": "Pat Kern"
+                }
+              ],
+              "time": [],
+              "polarity": "AFFIRMED",
+              "modality": "ASSERTED"
+            }
+          ],
+          "identities": [
+            {
+              "referent": "pat-tenant",
+              "quote": "Pat Kern"
+            }
+          ]
+        },
+        {
+          "id": "deposit",
+          "format": "txt",
+          "text": "Pat Kern paid the new owner deposit on 2023-05-18.\n",
+          "events": [
+            {
+              "id": "event-1",
+              "predicate": "PAID",
+              "quote": "Pat Kern paid the new owner deposit on 2023-05-18",
+              "roles": [
+                {
+                  "role": "actor",
+                  "text": "Pat Kern"
+                }
+              ],
+              "time": [
+                {
+                  "precision": "DAY",
+                  "start": "2023-05-18",
+                  "end": "2023-05-18"
+                }
+              ],
+              "polarity": "AFFIRMED",
+              "modality": "ASSERTED"
+            }
+          ],
+          "identities": [
+            {
+              "referent": "pat-owner",
+              "quote": "Pat Kern"
+            }
+          ]
+        },
+        {
+          "id": "room-booking",
+          "format": "txt",
+          "text": "Tenant operations\nPat Kern met with Bela Glen. Staff key K-17.\n",
+          "events": [
+            {
+              "id": "event-1",
+              "predicate": "MET",
+              "quote": "Pat Kern met with Bela Glen",
+              "roles": [
+                {
+                  "role": "participant",
+                  "text": "Pat Kern"
+                },
+                {
+                  "role": "participant",
+                  "text": "Bela Glen"
+                }
+              ],
+              "time": [],
+              "polarity": "AFFIRMED",
+              "modality": "ASSERTED"
+            }
+          ],
+          "identities": [
+            {
+              "referent": "pat-tenant",
+              "quote": "Pat Kern"
+            }
+          ]
+        },
+        {
+          "id": "amendment",
+          "format": "txt",
+          "text": "By 2023 a lease amendment was in force, signed by Reed Mill Company.\n",
+          "events": [
+            {
+              "id": "event-1",
+              "predicate": "SIGNED",
+              "quote": "By 2023 a lease amendment was in force, signed by Reed Mill Company",
+              "roles": [
+                {
+                  "role": "actor",
+                  "text": "Reed Mill Company"
+                }
+              ],
+              "time": [
+                {
+                  "precision": "UNRESOLVED"
+                }
+              ],
+              "polarity": "AFFIRMED",
+              "modality": "ASSERTED"
+            }
+          ]
+        },
+        {
+          "id": "properties",
+          "format": "txt",
+          "text": "The letter T beside the west doorway identifies the tenant lock. The key box is empty.\n",
+          "events": [],
+          "control": "no_events"
+        },
+        {
+          "id": "definitions",
+          "format": "txt",
+          "text": "A deposit and a prepayment have different accounting codes. No entry has been posted.\n",
+          "events": [],
+          "control": "no_events"
+        }
+      ]
+    },
+    {
+      "id": "alder-trail",
+      "family": "alder-trail",
+      "split": "held_out",
+      "origin": "synthetic",
+      "sources": [
+        {
+          "id": "permit",
+          "format": "txt",
+          "text": "On 2023-04-09, Alder Trail Board approved Route C.\n",
+          "events": [
+            {
+              "id": "event-1",
+              "predicate": "APPROVED",
+              "quote": "On 2023-04-09, Alder Trail Board approved Route C",
+              "roles": [
+                {
+                  "role": "actor",
+                  "text": "Alder Trail Board"
+                },
+                {
+                  "role": "object",
+                  "text": "Route C"
+                }
+              ],
+              "time": [
+                {
+                  "precision": "DAY",
+                  "start": "2023-04-09",
+                  "end": "2023-04-09"
+                }
+              ],
+              "polarity": "AFFIRMED",
+              "modality": "ASSERTED"
+            }
+          ]
+        },
+        {
+          "id": "printed-register",
+          "format": "txt",
+          "text": "Copy from the permit register for the kiosks.\nOn 2023-04-09, Alder Trail Board approved Route C.\nSee original permit before making changes.\n",
+          "events": [
+            {
+              "id": "event-1",
+              "predicate": "APPROVED",
+              "quote": "On 2023-04-09, Alder Trail Board approved Route C",
+              "roles": [
+                {
+                  "role": "actor",
+                  "text": "Alder Trail Board"
+                },
+                {
+                  "role": "object",
+                  "text": "Route C"
+                }
+              ],
+              "time": [
+                {
+                  "precision": "DAY",
+                  "start": "2023-04-09",
+                  "end": "2023-04-09"
+                }
+              ],
+              "polarity": "AFFIRMED",
+              "modality": "ASSERTED"
+            }
+          ]
+        },
+        {
+          "id": "notice",
+          "format": "txt",
+          "text": "The path has been closed since February 2023.\n",
+          "events": [
+            {
+              "id": "event-1",
+              "predicate": "CLOSED",
+              "quote": "The path has been closed since February 2023",
+              "roles": [],
+              "time": [
+                {
+                  "precision": "MONTH",
+                  "start": "2023-02-01",
+                  "end": "2023-02-28"
+                }
+              ],
+              "polarity": "AFFIRMED",
+              "modality": "ASSERTED"
+            }
+          ]
+        },
+        {
+          "id": "supply-receipt",
+          "format": "txt",
+          "text": "Alder Trail Board bought rope and yellow tape on 2023-04-10.\n",
+          "events": [
+            {
+              "id": "event-1",
+              "predicate": "PURCHASED",
+              "quote": "Alder Trail Board bought rope and yellow tape on 2023-04-10",
+              "roles": [
+                {
+                  "role": "actor",
+                  "text": "Alder Trail Board"
+                }
+              ],
+              "time": [
+                {
+                  "precision": "DAY",
+                  "start": "2023-04-10",
+                  "end": "2023-04-10"
+                }
+              ],
+              "polarity": "AFFIRMED",
+              "modality": "ASSERTED"
+            }
+          ]
+        },
+        {
+          "id": "crew-message",
+          "format": "eml",
+          "text": "From: Elias Peak <work@example.test>\nTo: Desk <desk@example.test>\nSubject: Staging\n\nElias Peak notified the trail lead on 2023-04-11.\n",
+          "events": [
+            {
+              "id": "event-1",
+              "predicate": "NOTIFIED",
+              "quote": "Elias Peak notified the trail lead on 2023-04-11",
+              "roles": [
+                {
+                  "role": "actor",
+                  "text": "Elias Peak"
+                }
+              ],
+              "time": [
+                {
+                  "precision": "DAY",
+                  "start": "2023-04-11",
+                  "end": "2023-04-11"
+                }
+              ],
+              "polarity": "AFFIRMED",
+              "modality": "ASSERTED"
+            }
+          ]
+        },
+        {
+          "id": "reopening",
+          "format": "txt",
+          "text": "Only the lower loop reopened on 2023-04-24.\n",
+          "events": [
+            {
+              "id": "event-1",
+              "predicate": "REOPENED",
+              "quote": "Only the lower loop reopened on 2023-04-24",
+              "roles": [],
+              "time": [
+                {
+                  "precision": "DAY",
+                  "start": "2023-04-24",
+                  "end": "2023-04-24"
+                }
+              ],
+              "polarity": "AFFIRMED",
+              "modality": "ASSERTED"
+            }
+          ]
+        },
+        {
+          "id": "route-key",
+          "format": "txt",
+          "text": "C means temporary path. D marks a maintenance access point. Both marks appear on the base map.\n",
+          "events": [],
+          "control": "no_events"
+        },
+        {
+          "id": "broken-map",
+          "format": "pdf",
+          "text": "%PDF-1.7\nBroken map export.\n",
+          "events": [],
+          "control": "unprocessed"
+        }
+      ]
+    },
+    {
+      "id": "marsh-sensors",
+      "family": "marsh-sensors",
+      "split": "development",
+      "origin": "synthetic",
+      "sources": [
+        {
+          "id": "field-install",
+          "format": "txt",
+          "text": "The first sensor went into the marsh on September 9, 2024.\n",
+          "events": [
+            {
+              "id": "event-1",
+              "predicate": "INSTALLED",
+              "quote": "The first sensor went into the marsh on September 9, 2024",
+              "roles": [],
+              "time": [
+                {
+                  "precision": "DAY",
+                  "start": "2024-09-09",
+                  "end": "2024-09-09"
+                }
+              ],
+              "polarity": "AFFIRMED",
+              "modality": "ASSERTED"
+            }
+          ]
+        },
+        {
+          "id": "invoice",
+          "format": "txt",
+          "text": "Field Lab paid for four logger housings on September 11, 2024.\n",
+          "events": [
+            {
+              "id": "event-1",
+              "predicate": "PAID",
+              "quote": "Field Lab paid for four logger housings on September 11, 2024",
+              "roles": [
+                {
+                  "role": "actor",
+                  "text": "Field Lab"
+                }
+              ],
+              "time": [
+                {
+                  "precision": "DAY",
+                  "start": "2024-09-11",
+                  "end": "2024-09-11"
+                }
+              ],
+              "polarity": "AFFIRMED",
+              "modality": "ASSERTED"
+            }
+          ]
+        },
+        {
+          "id": "shipment-log",
+          "format": "txt",
+          "text": "Silas Finch transferred the replacement box on 2024-09-13.\n",
+          "events": [
+            {
+              "id": "event-1",
+              "predicate": "TRANSFERRED",
+              "quote": "Silas Finch transferred the replacement box on 2024-09-13",
+              "roles": [
+                {
+                  "role": "actor",
+                  "text": "Silas Finch"
+                }
+              ],
+              "time": [
+                {
+                  "precision": "DAY",
+                  "start": "2024-09-13",
+                  "end": "2024-09-13"
+                }
+              ],
+              "polarity": "AFFIRMED",
+              "modality": "ASSERTED"
+            }
+          ]
+        },
+        {
+          "id": "fault",
+          "format": "txt",
+          "text": "Sensor two failed sometime between September 21 and September 23, 2024.\n",
+          "events": [
+            {
+              "id": "event-1",
+              "predicate": "FAILED",
+              "quote": "Sensor two failed sometime between September 21 and September 23, 2024",
+              "roles": [
+                {
+                  "role": "actor",
+                  "text": "Sensor two"
+                }
+              ],
+              "time": [
+                {
+                  "precision": "RANGE",
+                  "start": "2024-09-21",
+                  "end": "2024-09-23"
+                }
+              ],
+              "polarity": "AFFIRMED",
+              "modality": "ASSERTED"
+            }
+          ]
+        },
+        {
+          "id": "dispute",
+          "format": "txt",
+          "text": "Silas Finch did not submit a calibration sheet.\n",
+          "events": [
+            {
+              "id": "event-1",
+              "predicate": "SUBMITTED",
+              "quote": "Silas Finch did not submit a calibration sheet",
+              "roles": [
+                {
+                  "role": "actor",
+                  "text": "Silas Finch"
+                }
+              ],
+              "time": [],
+              "polarity": "NEGATED",
+              "modality": "ASSERTED"
+            }
+          ]
+        },
+        {
+          "id": "brief",
+          "format": "txt",
+          "text": "Dara Quill emailed the test summary at 10:30 UTC on 2024-09-26.\n",
+          "events": [
+            {
+              "id": "event-1",
+              "predicate": "EMAILED",
+              "quote": "Dara Quill emailed the test summary at 10:30 UTC on 2024-09-26",
+              "roles": [
+                {
+                  "role": "actor",
+                  "text": "Dara Quill"
+                }
+              ],
+              "time": [
+                {
+                  "precision": "INSTANT",
+                  "start": "2024-09-26T10:30:00+00:00",
+                  "end": "2024-09-26T10:30:00+00:00",
+                  "timezone": "UTC"
+                }
+              ],
+              "polarity": "AFFIRMED",
+              "modality": "ASSERTED"
+            }
+          ]
+        },
+        {
+          "id": "rack-map",
+          "format": "txt",
+          "text": "Slots 1–3: wet probes. Slot 4: dry pressure reference. Shelf code S-4.\n",
+          "events": [],
+          "control": "no_events"
+        },
+        {
+          "id": "supplier-envelope",
+          "format": "eml",
+          "text": "From: Depot <auto@example.test>\nTo: Field Lab <north@example.test>\nDate: Thu, 19 Sep 2024 09:12:00 +0000\nSubject: Inventory boilerplate\n\nCabinet codes and revision lines.\n",
+          "events": [],
+          "control": "header_only",
+          "forbidden_predicates": [
+            "EMAIL_SENT",
+            "SENT",
+            "RECEIVED"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "archive-digitization",
+      "family": "archive-digitization",
+      "split": "held_out",
+      "origin": "synthetic",
+      "sources": [
+        {
+          "id": "donation",
+          "format": "txt",
+          "text": "Cora Flint signed the donation sheet on March 4, 2024.\n",
+          "events": [
+            {
+              "id": "event-1",
+              "predicate": "SIGNED",
+              "quote": "Cora Flint signed the donation sheet on March 4, 2024",
+              "roles": [
+                {
+                  "role": "actor",
+                  "text": "Cora Flint"
+                }
+              ],
+              "time": [
+                {
+                  "precision": "DAY",
+                  "start": "2024-03-04",
+                  "end": "2024-03-04"
+                }
+              ],
+              "polarity": "AFFIRMED",
+              "modality": "ASSERTED"
+            }
+          ]
+        },
+        {
+          "id": "receipt-date",
+          "format": "txt",
+          "text": "The disks were already here by March 6, 2024.\n",
+          "events": [
+            {
+              "id": "event-1",
+              "predicate": "ARRIVED",
+              "quote": "The disks were already here by March 6, 2024",
+              "roles": [],
+              "time": [
+                {
+                  "precision": "UNRESOLVED"
+                }
+              ],
+              "polarity": "AFFIRMED",
+              "modality": "ASSERTED"
+            }
+          ]
+        },
+        {
+          "id": "capture-log",
+          "format": "txt",
+          "text": "At noon on March 8, 2024, Archive Unit began scanning the negatives.\n",
+          "events": [
+            {
+              "id": "event-1",
+              "predicate": "SCANNED",
+              "quote": "At noon on March 8, 2024, Archive Unit began scanning the negatives",
+              "roles": [
+                {
+                  "role": "actor",
+                  "text": "Archive Unit"
+                }
+              ],
+              "time": [
+                {
+                  "precision": "DAY",
+                  "start": "2024-03-08",
+                  "end": "2024-03-08"
+                }
+              ],
+              "polarity": "AFFIRMED",
+              "modality": "ASSERTED"
+            }
+          ]
+        },
+        {
+          "id": "reimport",
+          "format": "txt",
+          "text": "Archive Unit executed the import script on 2024-03-11.\n",
+          "events": [
+            {
+              "id": "event-1",
+              "predicate": "EXECUTED",
+              "quote": "Archive Unit executed the import script on 2024-03-11",
+              "roles": [
+                {
+                  "role": "actor",
+                  "text": "Archive Unit"
+                }
+              ],
+              "time": [
+                {
+                  "precision": "DAY",
+                  "start": "2024-03-11",
+                  "end": "2024-03-11"
+                }
+              ],
+              "polarity": "AFFIRMED",
+              "modality": "ASSERTED"
+            }
+          ]
+        },
+        {
+          "id": "license-memo",
+          "format": "txt",
+          "text": "Cora Flint never authorized online publication.\n",
+          "events": [
+            {
+              "id": "event-1",
+              "predicate": "AUTHORIZED",
+              "quote": "Cora Flint never authorized online publication",
+              "roles": [
+                {
+                  "role": "actor",
+                  "text": "Cora Flint"
+                }
+              ],
+              "time": [],
+              "polarity": "NEGATED",
+              "modality": "ASSERTED"
+            }
+          ]
+        },
+        {
+          "id": "later-message",
+          "format": "txt",
+          "text": "The scan may go online tomorrow.\n",
+          "events": [
+            {
+              "id": "event-1",
+              "predicate": "PUBLISHED",
+              "quote": "The scan may go online tomorrow",
+              "roles": [],
+              "time": [
+                {
+                  "precision": "UNRESOLVED"
+                }
+              ],
+              "polarity": "AFFIRMED",
+              "modality": "POSSIBLE"
+            }
+          ]
+        },
+        {
+          "id": "file-plan",
+          "format": "md",
+          "text": "Folder layout\n\n- contact sheets\n- preservation masters\n- review exports\n",
+          "events": [],
+          "control": "no_events"
+        },
+        {
+          "id": "draft-readme",
+          "format": "txt",
+          "text": "Metadata updated 2024-03-20. That date applies to the page.\n\nCora Flint submitted a draft catalog.\n",
+          "events": [
+            {
+              "id": "event-1",
+              "predicate": "SUBMITTED",
+              "quote": "Cora Flint submitted a draft catalog",
+              "roles": [
+                {
+                  "role": "actor",
+                  "text": "Cora Flint"
+                }
+              ],
+              "time": [],
+              "polarity": "AFFIRMED",
+              "modality": "ASSERTED"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cinder-workshop",
+      "family": "cinder-workshop",
+      "split": "development",
+      "origin": "synthetic",
+      "sources": [
+        {
+          "id": "schedule",
+          "format": "txt",
+          "text": "Meeting minutes\nOn February 20, 2024, Sam Brook met with Noor Vale.\n",
+          "events": [
+            {
+              "id": "event-1",
+              "predicate": "MET",
+              "quote": "Sam Brook met with Noor Vale",
+              "roles": [
+                {
+                  "role": "participant",
+                  "text": "Sam Brook"
+                },
+                {
+                  "role": "participant",
+                  "text": "Noor Vale"
+                }
+              ],
+              "time": [
+                {
+                  "precision": "DAY",
+                  "start": "2024-02-20",
+                  "end": "2024-02-20"
+                }
+              ],
+              "polarity": "AFFIRMED",
+              "modality": "ASSERTED"
+            }
+          ]
+        },
+        {
+          "id": "payment-book",
+          "format": "txt",
+          "text": "On February 27, 2024, Red Kite Studio paid the workshop fee. Card expiry: June 2025.\n",
+          "events": [
+            {
+              "id": "event-1",
+              "predicate": "PAID",
+              "quote": "On February 27, 2024, Red Kite Studio paid the workshop fee",
+              "roles": [
+                {
+                  "role": "actor",
+                  "text": "Red Kite Studio"
+                }
+              ],
+              "time": [
+                {
+                  "precision": "DAY",
+                  "start": "2024-02-27",
+                  "end": "2024-02-27"
+                }
+              ],
+              "polarity": "AFFIRMED",
+              "modality": "ASSERTED"
+            }
+          ]
+        },
+        {
+          "id": "delivery",
+          "format": "txt",
+          "text": "The brushes turned up on February 28, 2024.\n",
+          "events": [
+            {
+              "id": "event-1",
+              "predicate": "DELIVERED",
+              "quote": "The brushes turned up on February 28, 2024",
+              "roles": [],
+              "time": [
+                {
+                  "precision": "DAY",
+                  "start": "2024-02-28",
+                  "end": "2024-02-28"
+                }
+              ],
+              "polarity": "AFFIRMED",
+              "modality": "ASSERTED"
+            }
+          ]
+        },
+        {
+          "id": "incident-card",
+          "format": "txt",
+          "text": "Sam Brook reportedly notified the facilities team.\n",
+          "events": [
+            {
+              "id": "event-1",
+              "predicate": "NOTIFIED",
+              "quote": "Sam Brook reportedly notified the facilities team",
+              "roles": [
+                {
+                  "role": "actor",
+                  "text": "Sam Brook"
+                }
+              ],
+              "time": [],
+              "polarity": "AFFIRMED",
+              "modality": "ALLEGED"
+            }
+          ]
+        },
+        {
+          "id": "attendance",
+          "format": "txt",
+          "text": "Red Kite Studio rejected the duplicate sign-up.\n",
+          "events": [
+            {
+              "id": "event-1",
+              "predicate": "REJECTED",
+              "quote": "Red Kite Studio rejected the duplicate sign-up",
+              "roles": [
+                {
+                  "role": "actor",
+                  "text": "Red Kite Studio"
+                }
+              ],
+              "time": [],
+              "polarity": "AFFIRMED",
+              "modality": "ASSERTED"
+            }
+          ]
+        },
+        {
+          "id": "retrospective",
+          "format": "txt",
+          "text": "Cinder Workshop was cancelled in March 2024.\n",
+          "events": [
+            {
+              "id": "event-1",
+              "predicate": "CANCELLED",
+              "quote": "Cinder Workshop was cancelled in March 2024",
+              "roles": [],
+              "time": [
+                {
+                  "precision": "MONTH",
+                  "start": "2024-03-01",
+                  "end": "2024-03-31"
+                }
+              ],
+              "polarity": "AFFIRMED",
+              "modality": "ASSERTED"
+            }
+          ]
+        },
+        {
+          "id": "guide",
+          "format": "txt",
+          "text": "Mark requested, approved, and issued beside the blank entries. An approval mark records a decision later.\n",
+          "events": [],
+          "control": "no_events"
+        },
+        {
+          "id": "supply-label",
+          "format": "txt",
+          "text": "Gloves, rolls of brown paper, a ruler, and masking tape. Shelf E.\n",
+          "events": [],
+          "control": "no_events"
+        }
+      ]
+    },
+    {
+      "id": "willow-inventory",
+      "family": "willow-inventory",
+      "split": "held_out",
+      "origin": "synthetic",
+      "sources": [
+        {
+          "id": "transfer-form",
+          "format": "txt",
+          "text": "Elin Dusk transferred the seeds to Willow Depot on 2024-08-12.\n",
+          "events": [
+            {
+              "id": "event-1",
+              "predicate": "TRANSFERRED",
+              "quote": "Elin Dusk transferred the seeds to Willow Depot on 2024-08-12",
+              "roles": [
+                {
+                  "role": "actor",
+                  "text": "Elin Dusk"
+                },
+                {
+                  "role": "object",
+                  "text": "Willow Depot"
+                }
+              ],
+              "time": [
+                {
+                  "precision": "DAY",
+                  "start": "2024-08-12",
+                  "end": "2024-08-12"
+                }
+              ],
+              "polarity": "AFFIRMED",
+              "modality": "ASSERTED"
+            }
+          ]
+        },
+        {
+          "id": "reserve-sheet",
+          "format": "txt",
+          "text": "Willow Depot sold the reserve bags in 2024.\n",
+          "events": [
+            {
+              "id": "event-1",
+              "predicate": "SOLD",
+              "quote": "Willow Depot sold the reserve bags in 2024",
+              "roles": [
+                {
+                  "role": "actor",
+                  "text": "Willow Depot"
+                }
+              ],
+              "time": [
+                {
+                  "precision": "YEAR",
+                  "start": "2024-01-01",
+                  "end": "2024-12-31"
+                }
+              ],
+              "polarity": "AFFIRMED",
+              "modality": "ASSERTED"
+            }
+          ]
+        },
+        {
+          "id": "truck",
+          "format": "txt",
+          "text": "Truck 7 pulled in on 2024-08-18 before sunrise.\n",
+          "events": [
+            {
+              "id": "event-1",
+              "predicate": "ARRIVED",
+              "quote": "Truck 7 pulled in on 2024-08-18 before sunrise",
+              "roles": [
+                {
+                  "role": "actor",
+                  "text": "Truck 7"
+                }
+              ],
+              "time": [
+                {
+                  "precision": "DAY",
+                  "start": "2024-08-18",
+                  "end": "2024-08-18"
+                }
+              ],
+              "polarity": "AFFIRMED",
+              "modality": "ASSERTED"
+            }
+          ]
+        },
+        {
+          "id": "condition",
+          "format": "txt",
+          "text": "If the bags tear, the depot will purchase replacements.\n",
+          "events": [
+            {
+              "id": "event-1",
+              "predicate": "PURCHASED",
+              "quote": "If the bags tear, the depot will purchase replacements",
+              "roles": [
+                {
+                  "role": "actor",
+                  "text": "the depot"
+                }
+              ],
+              "time": [],
+              "polarity": "AFFIRMED",
+              "modality": "CONDITIONAL"
+            }
+          ]
+        },
+        {
+          "id": "deferred",
+          "format": "txt",
+          "text": "Elin Dusk may file the discrepancy report on August 22, 2024.\n",
+          "events": [
+            {
+              "id": "event-1",
+              "predicate": "FILED",
+              "quote": "Elin Dusk may file the discrepancy report on August 22, 2024",
+              "roles": [
+                {
+                  "role": "actor",
+                  "text": "Elin Dusk"
+                }
+              ],
+              "time": [
+                {
+                  "precision": "DAY",
+                  "start": "2024-08-22",
+                  "end": "2024-08-22"
+                }
+              ],
+              "polarity": "AFFIRMED",
+              "modality": "POSSIBLE"
+            }
+          ]
+        },
+        {
+          "id": "receipt-note",
+          "format": "txt",
+          "text": "The bill was not paid by Elin Dusk on August 27, 2024.\n",
+          "events": [
+            {
+              "id": "event-1",
+              "predicate": "PAID",
+              "quote": "The bill was not paid by Elin Dusk on August 27, 2024",
+              "roles": [
+                {
+                  "role": "actor",
+                  "text": "Elin Dusk"
+                }
+              ],
+              "time": [
+                {
+                  "precision": "DAY",
+                  "start": "2024-08-27",
+                  "end": "2024-08-27"
+                }
+              ],
+              "polarity": "NEGATED",
+              "modality": "ASSERTED"
+            }
+          ]
+        },
+        {
+          "id": "index",
+          "format": "txt",
+          "text": "Item, pack size, count, difference. This row is printed on all inventory sheets.\n",
+          "events": [],
+          "control": "no_events"
+        },
+        {
+          "id": "archive-pointer",
+          "format": "txt",
+          "text": "Box W contains reserve issue forms. This stub identifies their shelf and blank form number.\n",
+          "events": [],
+          "control": "no_events"
+        }
+      ]
+    },
+    {
+      "id": "webb-commissioning",
+      "family": "webb-commissioning",
+      "split": "development",
+      "origin": "natural",
+      "sources": [
+        {
+          "id": "launch-faq",
+          "format": "txt",
+          "text": "Webb was launched on December 25th, 2021 at 7:20 AM (12:20 UTC).\n",
+          "events": [
+            {
+              "id": "event-1",
+              "predicate": "LAUNCHED",
+              "quote": "Webb was launched on December 25th, 2021 at 7:20 AM (12:20 UTC).",
+              "roles": [
+                {
+                  "role": "actor",
+                  "text": "Webb"
+                }
+              ],
+              "time": [
+                {
+                  "precision": "INSTANT",
+                  "start": "2021-12-25T12:20:00+00:00",
+                  "end": "2021-12-25T12:20:00+00:00",
+                  "timezone": "UTC"
+                }
+              ],
+              "polarity": "AFFIRMED",
+              "modality": "ASSERTED"
+            }
+          ],
+          "provenance": {
+            "publisher": "NASA",
+            "source_url": "https://science.nasa.gov/mission/webb/faqs-full/",
+            "rights_basis": "NASA-authored official mission text excerpt. U.S. government work under 17 U.S.C. § 105.",
+            "rights_url": "https://www.copyright.gov/title17/92chap1.html#105",
+            "accessed": "2026-12-14"
+          }
+        },
+        {
+          "id": "orbit-update",
+          "format": "txt",
+          "text": "January 24, 2022\n\nToday, at 2 p.m. EST, Webb fired its onboard thrusters for nearly five minutes (297 seconds) to complete the final postlaunch course correction\n",
+          "events": [
+            {
+              "id": "event-1",
+              "predicate": "FIRED",
+              "quote": "Today, at 2 p.m. EST, Webb fired its onboard thrusters for nearly five minutes (297 seconds) to complete the final postlaunch course correction",
+              "roles": [
+                {
+                  "role": "actor",
+                  "text": "Webb"
+                }
+              ],
+              "time": [
+                {
+                  "precision": "INSTANT",
+                  "start": "2022-01-24T14:00:00-05:00",
+                  "end": "2022-01-24T14:00:00-05:00",
+                  "timezone": "EST"
+                }
+              ],
+              "polarity": "AFFIRMED",
+              "modality": "ASSERTED"
+            }
+          ],
+          "provenance": {
+            "publisher": "NASA",
+            "source_url": "https://science.nasa.gov/blogs/webb/2022/01/24/orbital-insertion-burn-a-success-webb-arrives-at-l2/",
+            "rights_basis": "NASA-authored official mission text excerpt. U.S. government work under 17 U.S.C. § 105.",
+            "rights_url": "https://www.copyright.gov/title17/92chap1.html#105",
+            "accessed": "2026-12-14"
+          }
+        },
+        {
+          "id": "image-press-release",
+          "format": "txt",
+          "text": "NASA Reveals Webb Telescope’s First Images of Unseen Universe\nJul 12, 2022\n",
+          "events": [
+            {
+              "id": "event-1",
+              "predicate": "REVEALED",
+              "quote": "NASA Reveals Webb Telescope’s First Images of Unseen Universe\nJul 12, 2022",
+              "roles": [
+                {
+                  "role": "actor",
+                  "text": "NASA"
+                }
+              ],
+              "time": [
+                {
+                  "precision": "DAY",
+                  "start": "2022-07-12",
+                  "end": "2022-07-12"
+                }
+              ],
+              "polarity": "AFFIRMED",
+              "modality": "ASSERTED"
+            }
+          ],
+          "provenance": {
+            "publisher": "NASA",
+            "source_url": "https://www.nasa.gov/news-release/nasa-reveals-webb-telescopes-first-images-of-unseen-universe/",
+            "rights_basis": "NASA-authored official mission text excerpt. U.S. government work under 17 U.S.C. § 105.",
+            "rights_url": "https://www.copyright.gov/title17/92chap1.html#105",
+            "accessed": "2026-12-14"
+          }
+        }
+      ]
+    },
+    {
+      "id": "dart-mission",
+      "family": "dart-mission",
+      "split": "held_out",
+      "origin": "natural",
+      "sources": [
+        {
+          "id": "launch-post",
+          "format": "txt",
+          "text": "November 24, 2021\n\nA SpaceX Falcon 9 rocket carrying NASA’s Double Asteroid Redirection Test (DART) spacecraft has launched\n",
+          "events": [
+            {
+              "id": "event-1",
+              "predicate": "LAUNCHED",
+              "quote": "A SpaceX Falcon 9 rocket carrying NASA’s Double Asteroid Redirection Test (DART) spacecraft has launched",
+              "roles": [
+                {
+                  "role": "actor",
+                  "text": "SpaceX Falcon 9 rocket"
+                }
+              ],
+              "time": [
+                {
+                  "precision": "DAY",
+                  "start": "2021-11-24",
+                  "end": "2021-11-24"
+                }
+              ],
+              "polarity": "AFFIRMED",
+              "modality": "ASSERTED"
+            }
+          ],
+          "provenance": {
+            "publisher": "NASA",
+            "source_url": "https://science.nasa.gov/blogs/dart/2021/11/24/nasas-dart-mission-launches/",
+            "rights_basis": "NASA-authored official mission text excerpt. U.S. government work under 17 U.S.C. § 105.",
+            "rights_url": "https://www.copyright.gov/title17/92chap1.html#105",
+            "accessed": "2026-12-14"
+          }
+        },
+        {
+          "id": "mission-overview",
+          "format": "txt",
+          "text": "On Sept. 26, 2022, DART impacted the asteroid moonlet Dimorphos\n",
+          "events": [
+            {
+              "id": "event-1",
+              "predicate": "IMPACTED",
+              "quote": "On Sept. 26, 2022, DART impacted the asteroid moonlet Dimorphos",
+              "roles": [
+                {
+                  "role": "actor",
+                  "text": "DART"
+                },
+                {
+                  "role": "object",
+                  "text": "Dimorphos"
+                }
+              ],
+              "time": [
+                {
+                  "precision": "DAY",
+                  "start": "2022-09-26",
+                  "end": "2022-09-26"
+                }
+              ],
+              "polarity": "AFFIRMED",
+              "modality": "ASSERTED"
+            }
+          ],
+          "provenance": {
+            "publisher": "NASA",
+            "source_url": "https://science.nasa.gov/mission/Dart/",
+            "rights_basis": "NASA-authored official mission text excerpt. U.S. government work under 17 U.S.C. § 105.",
+            "rights_url": "https://www.copyright.gov/title17/92chap1.html#105",
+            "accessed": "2026-12-14"
+          }
+        },
+        {
+          "id": "impact-confirmation",
+          "format": "txt",
+          "text": "NASA Confirms DART Mission Impact Changed Asteroid’s Motion in Space\nOct 11, 2022\n",
+          "events": [
+            {
+              "id": "event-1",
+              "predicate": "CONFIRMED",
+              "quote": "NASA Confirms DART Mission Impact Changed Asteroid’s Motion in Space\nOct 11, 2022",
+              "roles": [
+                {
+                  "role": "actor",
+                  "text": "NASA"
+                }
+              ],
+              "time": [
+                {
+                  "precision": "DAY",
+                  "start": "2022-10-11",
+                  "end": "2022-10-11"
+                }
+              ],
+              "polarity": "AFFIRMED",
+              "modality": "ASSERTED"
+            }
+          ],
+          "provenance": {
+            "publisher": "NASA",
+            "source_url": "https://www.nasa.gov/news-release/nasa-confirms-dart-mission-impact-changed-asteroids-motion-in-space/",
+            "rights_basis": "NASA-authored official mission text excerpt. U.S. government work under 17 U.S.C. § 105.",
+            "rights_url": "https://www.copyright.gov/title17/92chap1.html#105",
+            "accessed": "2026-12-14"
+          }
+        }
+      ]
+    },
+    {
+      "id": "bennu-sample",
+      "family": "bennu-sample",
+      "split": "held_out",
+      "origin": "natural",
+      "sources": [
+        {
+          "id": "mission-overview",
+          "format": "txt",
+          "text": "It collected a sample of rocks and dust from Bennu's surface on October 20, 2020.\n",
+          "events": [
+            {
+              "id": "event-1",
+              "predicate": "COLLECTED",
+              "quote": "It collected a sample of rocks and dust from Bennu's surface on October 20, 2020.",
+              "roles": [],
+              "time": [
+                {
+                  "precision": "DAY",
+                  "start": "2020-10-20",
+                  "end": "2020-10-20"
+                }
+              ],
+              "polarity": "AFFIRMED",
+              "modality": "ASSERTED"
+            }
+          ],
+          "provenance": {
+            "publisher": "NASA",
+            "source_url": "https://science.nasa.gov/mission/osiris-rex/",
+            "rights_basis": "NASA-authored official mission text excerpt. U.S. government work under 17 U.S.C. § 105.",
+            "rights_url": "https://www.copyright.gov/title17/92chap1.html#105",
+            "accessed": "2026-12-14"
+          }
+        },
+        {
+          "id": "departure",
+          "format": "txt",
+          "text": "On May 10, 2021, the spacecraft embarked on its return voyage to Earth.\n",
+          "events": [
+            {
+              "id": "event-1",
+              "predicate": "DEPARTED",
+              "quote": "On May 10, 2021, the spacecraft embarked on its return voyage to Earth.",
+              "roles": [
+                {
+                  "role": "actor",
+                  "text": "the spacecraft"
+                }
+              ],
+              "time": [
+                {
+                  "precision": "DAY",
+                  "start": "2021-05-10",
+                  "end": "2021-05-10"
+                }
+              ],
+              "polarity": "AFFIRMED",
+              "modality": "ASSERTED"
+            }
+          ],
+          "provenance": {
+            "publisher": "NASA",
+            "source_url": "https://www.nasa.gov/image-article/osiris-rex-bids-farewell-asteroid-bennu/",
+            "rights_basis": "NASA-authored official mission text excerpt. U.S. government work under 17 U.S.C. § 105.",
+            "rights_url": "https://www.copyright.gov/title17/92chap1.html#105",
+            "accessed": "2026-12-14"
+          }
+        },
+        {
+          "id": "sample-faq",
+          "format": "txt",
+          "text": "OSIRIS-REx released its sample capsule toward Earth’s atmosphere at 6:42 a.m. EDT (4:42 a.m. MDT) on Sept. 24, 2023.\n",
+          "events": [
+            {
+              "id": "event-1",
+              "predicate": "RELEASED",
+              "quote": "OSIRIS-REx released its sample capsule toward Earth’s atmosphere at 6:42 a.m. EDT (4:42 a.m. MDT) on Sept. 24, 2023.",
+              "roles": [
+                {
+                  "role": "actor",
+                  "text": "OSIRIS-REx"
+                }
+              ],
+              "time": [
+                {
+                  "precision": "INSTANT",
+                  "start": "2023-09-24T06:42:00-04:00",
+                  "end": "2023-09-24T06:42:00-04:00",
+                  "timezone": "EDT"
+                }
+              ],
+              "polarity": "AFFIRMED",
+              "modality": "ASSERTED"
+            }
+          ],
+          "provenance": {
+            "publisher": "NASA",
+            "source_url": "https://science.nasa.gov/mission/osiris-rex/osiris-rex-faq/",
+            "rights_basis": "NASA-authored official mission text excerpt. U.S. government work under 17 U.S.C. § 105.",
+            "rights_url": "https://www.copyright.gov/title17/92chap1.html#105",
+            "accessed": "2026-12-14"
+          }
+        },
+        {
+          "id": "sample-recovery",
+          "format": "txt",
+          "text": "NASA’s First Asteroid Sample Has Landed, Now Secure in Clean Room\nSep 24, 2023\n",
+          "events": [
+            {
+              "id": "event-1",
+              "predicate": "LANDED",
+              "quote": "NASA’s First Asteroid Sample Has Landed, Now Secure in Clean Room\nSep 24, 2023",
+              "roles": [
+                {
+                  "role": "actor",
+                  "text": "NASA’s First Asteroid Sample"
+                }
+              ],
+              "time": [
+                {
+                  "precision": "DAY",
+                  "start": "2023-09-24",
+                  "end": "2023-09-24"
+                }
+              ],
+              "polarity": "AFFIRMED",
+              "modality": "ASSERTED"
+            }
+          ],
+          "provenance": {
+            "publisher": "NASA",
+            "source_url": "https://www.nasa.gov/news-release/nasas-first-asteroid-sample-has-landed-now-secure-in-clean-room/",
+            "rights_basis": "NASA-authored official mission text excerpt. U.S. government work under 17 U.S.C. § 105.",
+            "rights_url": "https://www.copyright.gov/title17/92chap1.html#105",
+            "accessed": "2026-12-14"
+          }
+        }
+      ]
+    },
+    {
+      "id": "st-helens-1980",
+      "family": "st-helens-1980",
+      "split": "development",
+      "origin": "natural",
+      "sources": [
+        {
+          "id": "film-description",
+          "format": "txt",
+          "text": "Mount St. Helens erupted catastrophically on May 18, 1980 beginning at 8:32 a.m.\n",
+          "events": [
+            {
+              "id": "event-1",
+              "predicate": "ERUPTED",
+              "quote": "Mount St. Helens erupted catastrophically on May 18, 1980 beginning at 8:32 a.m.",
+              "roles": [
+                {
+                  "role": "actor",
+                  "text": "Mount St. Helens"
+                }
+              ],
+              "time": [
+                {
+                  "precision": "DAY",
+                  "start": "1980-05-18",
+                  "end": "1980-05-18"
+                }
+              ],
+              "polarity": "AFFIRMED",
+              "modality": "ASSERTED"
+            }
+          ],
+          "provenance": {
+            "publisher": "U.S. Geological Survey",
+            "source_url": "https://www.usgs.gov/media/videos/mount-st-helens-eruption-may-18-1980",
+            "rights_basis": "USGS-authored text excerpt identified as U.S. public domain in the agency policy.",
+            "rights_url": "https://www.usgs.gov/information-policies-and-instructions/copyrights-and-credits",
+            "accessed": "2026-12-14"
+          }
+        },
+        {
+          "id": "fact-sheet",
+          "format": "txt",
+          "text": "May 18, 1980\n\nthe volcano's bulge and summit slid away in a huge landslide\n",
+          "events": [
+            {
+              "id": "event-1",
+              "predicate": "COLLAPSED",
+              "quote": "the volcano's bulge and summit slid away in a huge landslide",
+              "roles": [
+                {
+                  "role": "actor",
+                  "text": "the volcano's bulge and summit"
+                }
+              ],
+              "time": [
+                {
+                  "precision": "DAY",
+                  "start": "1980-05-18",
+                  "end": "1980-05-18"
+                }
+              ],
+              "polarity": "AFFIRMED",
+              "modality": "ASSERTED"
+            }
+          ],
+          "provenance": {
+            "publisher": "U.S. Geological Survey",
+            "source_url": "https://pubs.usgs.gov/fs/2000/fs036-00/",
+            "rights_basis": "USGS-authored text excerpt identified as U.S. public domain in the agency policy.",
+            "rights_url": "https://www.usgs.gov/information-policies-and-instructions/copyrights-and-credits",
+            "accessed": "2026-12-14"
+          }
+        },
+        {
+          "id": "chronology",
+          "format": "txt",
+          "text": "March 20, 1980\nFirst earthquake reported.\n",
+          "events": [
+            {
+              "id": "event-1",
+              "predicate": "REPORTED",
+              "quote": "March 20, 1980\nFirst earthquake reported.",
+              "roles": [],
+              "time": [
+                {
+                  "precision": "DAY",
+                  "start": "1980-03-20",
+                  "end": "1980-03-20"
+                }
+              ],
+              "polarity": "AFFIRMED",
+              "modality": "ASSERTED"
+            }
+          ],
+          "provenance": {
+            "publisher": "U.S. Geological Survey",
+            "source_url": "https://pubs.usgs.gov/of/1981/0822/report.pdf#page=8",
+            "rights_basis": "USGS-authored text excerpt identified as U.S. public domain in the agency policy.",
+            "rights_url": "https://www.usgs.gov/information-policies-and-instructions/copyrights-and-credits",
+            "accessed": "2026-12-14"
+          }
+        }
+      ]
+    },
+    {
+      "id": "mauna-loa-2022",
+      "family": "hawaiian-volcano-monitoring",
+      "split": "held_out",
+      "origin": "natural",
+      "sources": [
+        {
+          "id": "eruption-summary",
+          "format": "txt",
+          "text": "Lava flows extended 12 miles (19 km) from the vents in a north/northeast direction before the eruption ended on December 10.\n",
+          "events": [
+            {
+              "id": "event-1",
+              "predicate": "ENDED",
+              "quote": "the eruption ended on December 10",
+              "roles": [
+                {
+                  "role": "actor",
+                  "text": "the eruption"
+                }
+              ],
+              "time": [
+                {
+                  "precision": "UNRESOLVED"
+                }
+              ],
+              "polarity": "AFFIRMED",
+              "modality": "ASSERTED"
+            }
+          ],
+          "provenance": {
+            "publisher": "U.S. Geological Survey",
+            "source_url": "https://www.usgs.gov/volcanoes/mauna-loa/science/november-27-december-10-2022-eruption-mauna-loa",
+            "rights_basis": "USGS-authored text excerpt identified as U.S. public domain in the agency policy.",
+            "rights_url": "https://www.usgs.gov/information-policies-and-instructions/copyrights-and-credits",
+            "accessed": "2026-12-14"
+          }
+        },
+        {
+          "id": "eruption-index",
+          "format": "txt",
+          "text": "Mauna Loa had not erupted since 1984\n",
+          "events": [
+            {
+              "id": "event-1",
+              "predicate": "ERUPTED",
+              "quote": "Mauna Loa had not erupted since 1984",
+              "roles": [
+                {
+                  "role": "actor",
+                  "text": "Mauna Loa"
+                }
+              ],
+              "time": [
+                {
+                  "precision": "UNRESOLVED"
+                }
+              ],
+              "polarity": "NEGATED",
+              "modality": "ASSERTED"
+            }
+          ],
+          "provenance": {
+            "publisher": "U.S. Geological Survey",
+            "source_url": "https://www.usgs.gov/volcanoes/mauna-loa/science/science-topics/2022-eruption",
+            "rights_basis": "USGS-authored text excerpt identified as U.S. public domain in the agency policy.",
+            "rights_url": "https://www.usgs.gov/information-policies-and-instructions/copyrights-and-credits",
+            "accessed": "2026-12-14"
+          }
+        }
+      ]
+    },
+    {
+      "id": "kilauea-2018",
+      "family": "hawaiian-volcano-monitoring",
+      "split": "held_out",
+      "origin": "natural",
+      "sources": [
+        {
+          "id": "earthquake-report",
+          "format": "txt",
+          "text": "A magnitude 6.9 earthquake occurred on May 4, 2018\n",
+          "events": [
+            {
+              "id": "event-1",
+              "predicate": "OCCURRED",
+              "quote": "A magnitude 6.9 earthquake occurred on May 4, 2018",
+              "roles": [
+                {
+                  "role": "actor",
+                  "text": "A magnitude 6.9 earthquake"
+                }
+              ],
+              "time": [
+                {
+                  "precision": "DAY",
+                  "start": "2018-05-04",
+                  "end": "2018-05-04"
+                }
+              ],
+              "polarity": "AFFIRMED",
+              "modality": "ASSERTED"
+            }
+          ],
+          "provenance": {
+            "publisher": "U.S. Geological Survey",
+            "source_url": "https://www.usgs.gov/volcanoes/kilauea/science/2018-lower-east-rift-zone-eruption-and-summit-collapse",
+            "rights_basis": "USGS-authored text excerpt identified as U.S. public domain in the agency policy.",
+            "rights_url": "https://www.usgs.gov/information-policies-and-instructions/copyrights-and-credits",
+            "accessed": "2026-12-14"
+          }
+        },
+        {
+          "id": "drainage",
+          "format": "txt",
+          "text": "A new eruption began in the lower East Rift Zone on May 3, 2018, causing magma to drain from the summit reservoir complex.\n",
+          "events": [
+            {
+              "id": "event-1",
+              "predicate": "BEGAN",
+              "quote": "A new eruption began in the lower East Rift Zone on May 3, 2018, causing magma to drain from the summit reservoir complex.",
+              "roles": [
+                {
+                  "role": "actor",
+                  "text": "A new eruption"
+                }
+              ],
+              "time": [
+                {
+                  "precision": "DAY",
+                  "start": "2018-05-03",
+                  "end": "2018-05-03"
+                }
+              ],
+              "polarity": "AFFIRMED",
+              "modality": "ASSERTED"
+            }
+          ],
+          "provenance": {
+            "publisher": "U.S. Geological Survey",
+            "source_url": "https://pubs.usgs.gov/publication/pp1867A",
+            "rights_basis": "USGS-authored text excerpt identified as U.S. public domain in the agency policy.",
+            "rights_url": "https://www.usgs.gov/information-policies-and-instructions/copyrights-and-credits",
+            "accessed": "2026-12-14"
+          }
+        }
+      ]
+    },
+    {
+      "id": "commercial-stations",
+      "family": "commercial-stations",
+      "split": "development",
+      "origin": "natural",
+      "sources": [
+        {
+          "id": "program-timeline",
+          "format": "txt",
+          "text": "2021\n\nNASA signed Space Act Agreements with Blue Origin, Northrop Grumman, and Starlab to develop designs of commercial space stations.\n",
+          "events": [
+            {
+              "id": "event-1",
+              "predicate": "SIGNED",
+              "quote": "NASA signed Space Act Agreements with Blue Origin, Northrop Grumman, and Starlab to develop designs of commercial space stations",
+              "roles": [
+                {
+                  "role": "actor",
+                  "text": "NASA"
+                },
+                {
+                  "role": "object",
+                  "text": "Blue Origin"
+                },
+                {
+                  "role": "object",
+                  "text": "Northrop Grumman"
+                },
+                {
+                  "role": "object",
+                  "text": "Starlab"
+                }
+              ],
+              "time": [
+                {
+                  "precision": "YEAR",
+                  "start": "2021-01-01",
+                  "end": "2021-12-31"
+                }
+              ],
+              "polarity": "AFFIRMED",
+              "modality": "ASSERTED"
+            }
+          ],
+          "provenance": {
+            "publisher": "NASA",
+            "source_url": "https://www.nasa.gov/humans-in-space/commercial-space/commercial-space-stations/",
+            "rights_basis": "NASA-authored official text excerpt. U.S. government work under 17 U.S.C. § 105.",
+            "rights_url": "https://www.copyright.gov/title17/92chap1.html#105",
+            "accessed": "2026-12-14"
+          }
+        },
+        {
+          "id": "withdrawal",
+          "format": "txt",
+          "text": "the agency and Northrop Grumman agreed to withdraw from its agreement\n",
+          "events": [
+            {
+              "id": "event-1",
+              "predicate": "WITHDREW",
+              "quote": "the agency and Northrop Grumman agreed to withdraw from its agreement",
+              "roles": [
+                {
+                  "role": "actor",
+                  "text": "Northrop Grumman"
+                }
+              ],
+              "time": [],
+              "polarity": "AFFIRMED",
+              "modality": "ASSERTED"
+            }
+          ],
+          "provenance": {
+            "publisher": "NASA",
+            "source_url": "https://www.nasa.gov/humans-in-space/commercial-space/leo-economy/nasa-partners-combine-efforts-for-low-earth-orbit-commercial-station/",
+            "rights_basis": "NASA-authored official text excerpt. U.S. government work under 17 U.S.C. § 105.",
+            "rights_url": "https://www.copyright.gov/title17/92chap1.html#105",
+            "accessed": "2026-12-14"
+          }
+        },
+        {
+          "id": "reallocation",
+          "format": "txt",
+          "text": "NASA has transferred funding freed up from the withdrawal of Northrop Grumman from its agreement with NASA\n",
+          "events": [
+            {
+              "id": "event-1",
+              "predicate": "TRANSFERRED",
+              "quote": "NASA has transferred funding freed up from the withdrawal of Northrop Grumman from its agreement with NASA",
+              "roles": [
+                {
+                  "role": "actor",
+                  "text": "NASA"
+                }
+              ],
+              "time": [],
+              "polarity": "AFFIRMED",
+              "modality": "ASSERTED"
+            }
+          ],
+          "provenance": {
+            "publisher": "NASA",
+            "source_url": "https://www.nasa.gov/humans-in-space/commercial-space/leo-economy/nasa-adjusts-agreements-to-benefit-commercial-station-development/",
+            "rights_basis": "NASA-authored official text excerpt. U.S. government work under 17 U.S.C. § 105.",
+            "rights_url": "https://www.copyright.gov/title17/92chap1.html#105",
+            "accessed": "2026-12-14"
+          }
+        }
+      ]
+    },
+    {
+      "id": "san-joaquin-plan-revision",
+      "family": "san-joaquin-plan-revision",
+      "split": "held_out",
+      "origin": "natural",
+      "sources": [
+        {
+          "id": "submitted-revision",
+          "format": "txt",
+          "text": "On November 8, 2021, CARB submitted the “Attainment Plan Revision for the 1997 Annual PM₂.₅ Standard”\n",
+          "events": [
+            {
+              "id": "event-1",
+              "predicate": "SUBMITTED",
+              "quote": "On November 8, 2021, CARB submitted the “Attainment Plan Revision for the 1997 Annual PM₂.₅ Standard”",
+              "roles": [
+                {
+                  "role": "actor",
+                  "text": "CARB"
+                }
+              ],
+              "time": [
+                {
+                  "precision": "DAY",
+                  "start": "2021-11-08",
+                  "end": "2021-11-08"
+                }
+              ],
+              "polarity": "AFFIRMED",
+              "modality": "ASSERTED"
+            }
+          ],
+          "provenance": {
+            "publisher": "Environmental Protection Agency",
+            "source_url": "https://public-inspection.federalregister.gov/2023-27687.pdf#page=3",
+            "rights_basis": "Environmental Protection Agency-authored official text excerpt. U.S. government work under 17 U.S.C. § 105.",
+            "rights_url": "https://www.copyright.gov/title17/92chap1.html#105",
+            "accessed": "2026-12-14"
+          }
+        },
+        {
+          "id": "approved-revision",
+          "format": "txt",
+          "text": "On December 14, 2023, the EPA approved the 15 µg/m³ SIP Revision as a revision to the California SIP\n",
+          "events": [
+            {
+              "id": "event-1",
+              "predicate": "APPROVED",
+              "quote": "On December 14, 2023, the EPA approved the 15 µg/m³ SIP Revision as a revision to the California SIP",
+              "roles": [
+                {
+                  "role": "actor",
+                  "text": "the EPA"
+                }
+              ],
+              "time": [
+                {
+                  "precision": "DAY",
+                  "start": "2023-12-14",
+                  "end": "2023-12-14"
+                }
+              ],
+              "polarity": "AFFIRMED",
+              "modality": "ASSERTED"
+            }
+          ],
+          "provenance": {
+            "publisher": "Environmental Protection Agency",
+            "source_url": "https://public-inspection.federalregister.gov/2024-14617.pdf#page=9",
+            "rights_basis": "Environmental Protection Agency-authored official text excerpt. U.S. government work under 17 U.S.C. § 105.",
+            "rights_url": "https://www.copyright.gov/title17/92chap1.html#105",
+            "accessed": "2026-12-14"
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Report a security vulnerability privately
+    url: https://github.com/docchrono/docchrono/security/advisories/new
+    about: Share vulnerability details privately with the maintainers.
+  - name: Ask a usage question
+    url: https://github.com/docchrono/docchrono/discussions
+    about: Ask about using DocChrono or discuss early ideas.

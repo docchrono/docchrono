@@ -4,11 +4,12 @@ import hashlib
 import io
 import re
 import zipfile
+from collections.abc import Iterator
 from email import policy
 from email.message import Message
 from email.parser import BytesParser
 from pathlib import PurePosixPath
-from typing import Any
+from typing import Any, cast
 
 from docchrono.domain import DocumentFailureCode, DocumentSegment
 
@@ -313,7 +314,7 @@ class DocxLoader:
 
 class EmlLoader:
     name = "stdlib-email"
-    version = "1.0.0"
+    version = "1.1.0"
     supported_suffixes = (".eml",)
     media_type = "message/rfc822"
 
@@ -365,17 +366,15 @@ class EmlLoader:
         attachments: list[dict[str, Any]] = []
         attachment_content: list[tuple[str, str | None, str]] = []
 
-        leaf_parts = tuple(message.walk()) if message.is_multipart() else (message,)
-        for part in leaf_parts:
-            if part.is_multipart():
-                continue
+        for part in _outer_message_parts(message):
             disposition = part.get_content_disposition()
             filename = part.get_filename()
             content_type = part.get_content_type().lower()
-            is_attachment = disposition == "attachment" or filename is not None
+            encapsulated = part.get_content_maintype() == "message"
+            is_attachment = encapsulated or disposition == "attachment" or filename is not None
             payload = _message_part_bytes(part)
             if is_attachment:
-                included_text = content_type.startswith("text/")
+                included_text = encapsulated or content_type.startswith("text/")
                 text = ""
                 if included_text:
                     text, decode_warning = _decode_message_text(part, payload)
@@ -636,6 +635,16 @@ def _message_part_bytes(part: Message) -> bytes:
     if isinstance(raw_payload, str):
         return raw_payload.encode("utf-8", errors="surrogatepass")
     return part.as_bytes(policy=policy.default)
+
+
+def _outer_message_parts(message: Message) -> Iterator[Message]:
+    pending = [message]
+    while pending:
+        part = pending.pop()
+        if part.get_content_maintype() == "multipart" and part.is_multipart():
+            pending.extend(reversed(cast(list[Message], part.get_payload())))
+        else:
+            yield part
 
 
 def _decode_message_text(part: Message, payload: bytes) -> tuple[str, str | None]:

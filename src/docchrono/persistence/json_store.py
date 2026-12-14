@@ -14,7 +14,7 @@ from typing import Any, cast
 
 from pydantic import ValidationError
 
-from docchrono.domain import CaseData, Document, OffsetMap, TemporalExpression
+from docchrono.domain import CaseData, Document, EvidenceSpan, OffsetMap, TemporalExpression
 from docchrono.errors import (
     CompatibilityError,
     IntegrityError,
@@ -25,7 +25,7 @@ from docchrono.review import ReviewEngine
 
 FORMAT_NAME = "docchrono.case"
 FORMAT_VERSION = 1
-SCHEMA_VERSION = "1.0"
+SCHEMA_VERSION = "2.0"
 DEFAULT_MAX_SERIALIZED_BYTES = 256 * 1024 * 1024
 MAX_JSON_NESTING_DEPTH = 100
 MAX_CASE_RECORDS = 250_000
@@ -42,7 +42,15 @@ class SanitizedCaseWarning(UserWarning):
 def dumps_case_data(data: CaseData, *, sanitized: bool = False) -> bytes:
     try:
         should_sanitize = sanitized or is_sanitized_case(data)
-        stored = sanitize_case_data(data, emit_warning=sanitized) if should_sanitize else data
+        validate_case_data(data)
+        stored = data
+        if data.review_base is not None:
+            replayed = ReviewEngine().replay(data.review_base, data.review_decisions)
+            if replayed != data:
+                raise IntegrityError("reviewed records do not match decision replay")
+            stored = data.review_base.model_copy(update={"review_decisions": data.review_decisions})
+        if should_sanitize:
+            stored = sanitize_case_data(stored, emit_warning=sanitized)
         validate_case_data(stored, sanitized=should_sanitize)
         payload = stored.model_dump(mode="json")
         _enforce_record_budget(payload)
@@ -127,7 +135,8 @@ def _loads_case_text_impl(text: str) -> CaseData:
         raise CompatibilityError(
             f"unsupported saved case format version: {envelope.get('format_version')!r}"
         )
-    if envelope.get("schema_version") != SCHEMA_VERSION:
+    version = envelope.get("schema_version")
+    if version not in ("1.0", SCHEMA_VERSION):
         raise CompatibilityError(
             f"unsupported saved case schema version: {envelope.get('schema_version')!r}"
         )
@@ -145,10 +154,12 @@ def _loads_case_text_impl(text: str) -> CaseData:
     actual_hash = hashlib.sha256(_canonical_json(payload)).hexdigest()
     if not hmac.compare_digest(actual_hash, payload_hash):
         raise IntegrityError("saved case payload hash does not match its contents")
-    if payload.get("schema_version") != SCHEMA_VERSION:
+    if payload.get("schema_version") != version:
         raise CompatibilityError(
             f"unsupported payload schema version: {payload.get('schema_version')!r}"
         )
+    if {"review_base", "stale_decisions"} & payload.keys():
+        raise IntegrityError("saved case includes derived review state")
     try:
         data = CaseData.model_validate(payload)
     except ValidationError as error:
@@ -157,9 +168,41 @@ def _loads_case_text_impl(text: str) -> CaseData:
         raise IntegrityError("saved case payload exceeds the supported nesting depth") from error
     except MemoryError as error:
         raise PersistenceError("not enough memory to validate saved case safely") from error
+    if data.report.manifest.schema_version != version:
+        raise CompatibilityError("saved case and manifest versions differ")
+    if version == "1.0":
+        if {
+            "migrated_from",
+            "historical_decisions",
+            "source_times",
+            "lineage",
+            "transfers",
+            "parent_revision",
+        } & payload.keys():
+            raise CompatibilityError("unexpected revision metadata in schema 1.0")
+        manifest = data.report.manifest.model_copy(
+            update={"schema_version": SCHEMA_VERSION, "identity_policy": "legacy-v1"}
+        )
+        data = data.model_copy(
+            update={
+                "schema_version": SCHEMA_VERSION,
+                "migrated_from": "1.0",
+                "historical_decisions": len(data.review_decisions),
+                "report": data.report.model_copy(update={"manifest": manifest}),
+            }
+        )
     if sanitized != is_sanitized_case(data):
         raise IntegrityError("saved case sanitization marker does not match its payload")
     validate_case_data(data, sanitized=sanitized)
+    if len(data.review_decisions) > data.historical_decisions:
+        base = data.model_copy(
+            update={"review_decisions": data.review_decisions[: data.historical_decisions]}
+        )
+        try:
+            data = ReviewEngine().replay(base, data.review_decisions)
+        except (ReviewDecisionError, ValidationError, ValueError) as exc:
+            raise IntegrityError("saved review decisions cannot be replayed") from exc
+        validate_case_data(data, sanitized=sanitized)
     return data
 
 
@@ -168,6 +211,7 @@ def save_case_data(
     path: str | os.PathLike[str],
     *,
     sanitized: bool = False,
+    exclusive: bool = False,
 ) -> Path:
     target = Path(path)
     parent = target.parent
@@ -187,8 +231,13 @@ def save_case_data(
             temporary.write(content)
             temporary.flush()
             os.fsync(temporary.fileno())
-        os.replace(temporary_path, target)
-        temporary_path = None
+        if exclusive:
+            os.link(temporary_path, target)
+        else:
+            os.replace(temporary_path, target)
+            temporary_path = None
+    except FileExistsError as error:
+        raise PersistenceError("output already exists, choose a new path") from error
     except OSError as error:
         raise PersistenceError(f"could not atomically save case to {target}") from error
     finally:
@@ -249,7 +298,10 @@ def sanitize_case_data(data: CaseData, *, emit_warning: bool = True) -> CaseData
     if SANITIZED_WARNING not in report_warnings:
         report_warnings = (*report_warnings, SANITIZED_WARNING)
     report = data.report.model_copy(update={"warnings": report_warnings})
-    return data.model_copy(update={"documents": tuple(documents), "report": report})
+    base = sanitize_case_data(data.review_base, emit_warning=False) if data.review_base else None
+    return data.model_copy(
+        update={"documents": tuple(documents), "report": report, "review_base": base}
+    )
 
 
 def is_sanitized_case(data: CaseData) -> bool:
@@ -286,6 +338,28 @@ def validate_case_data(data: CaseData, *, sanitized: bool | None = None) -> None
     _require_unique_ids("review item", data.review_items)
     _require_unique_ids("build report review item", data.report.review_items)
     _require_unique_ids("review decision", data.review_decisions)
+    if (data.lineage or data.transfers) and not data.parent_revision:
+        raise IntegrityError("lineage and transfers require a parent revision")
+    _require_lineage(data)
+    prior = {t.previous_decision_id for t in data.transfers}
+    if len(prior) != len(data.transfers):
+        raise IntegrityError("duplicated previous decision")
+    decisions = {d.id: d for d in data.review_decisions}
+    for transfer in data.transfers:
+        if (
+            not transfer.previous_decision_id
+            or not transfer.previous_targets
+            or not transfer.reason.strip()
+        ):
+            raise IntegrityError("incomplete decision transfer")
+        if transfer.decision_id is not None:
+            decision = decisions.get(transfer.decision_id)
+            if (
+                decision is None
+                or decision.action != transfer.action
+                or decision.target_ids != transfer.previous_targets
+            ):
+                raise IntegrityError("inconsistent decision transfer")
 
     source_by_id = {source.id: source for source in data.source_references}
     document_by_id = {document.id: document for document in data.documents}
@@ -355,7 +429,7 @@ def validate_case_data(data: CaseData, *, sanitized: bool | None = None) -> None
                 f"evidence span {span.id} references unknown document {span.document_id}"
             )
         if not is_sanitized:
-            if span.raw_end > len(document.raw_text):
+            if span.raw_end <= span.raw_start or span.raw_end > len(document.raw_text):
                 raise IntegrityError(f"evidence span {span.id} exceeds document raw text")
             if document.raw_text[span.raw_start : span.raw_end] != span.quote:
                 raise IntegrityError(f"evidence span {span.id} quote does not round-trip")
@@ -369,6 +443,9 @@ def validate_case_data(data: CaseData, *, sanitized: bool | None = None) -> None
                         f"evidence span {span.id} normalized offsets do not map to raw offsets"
                     )
 
+    if any(not t.evidence_span_id for t in data.source_times):
+        raise IntegrityError("unattached time is missing source evidence")
+    _require_temporal_evidence("source time", data.source_times, evidence_by_id, document_by_id)
     for mention in data.mentions:
         if mention.evidence_span_id not in evidence_by_id:
             raise IntegrityError(
@@ -380,6 +457,7 @@ def validate_case_data(data: CaseData, *, sanitized: bool | None = None) -> None
             f"claim {claim.id} temporal expression",
             claim.temporal,
             evidence_by_id,
+            document_by_id,
         )
         for participant in claim.participants:
             if participant.mention_id is not None and participant.mention_id not in mention_by_id:
@@ -403,6 +481,7 @@ def validate_case_data(data: CaseData, *, sanitized: bool | None = None) -> None
             f"event {event.id} temporal expression",
             event.temporal,
             evidence_by_id,
+            document_by_id,
         )
     for relationship in data.relationships:
         if relationship.source_id not in node_ids or relationship.target_id not in node_ids:
@@ -428,14 +507,20 @@ def validate_case_data(data: CaseData, *, sanitized: bool | None = None) -> None
         )
 
     for result in data.report.documents:
+        _require_refs("abstention evidence", result.abstention_span_ids, evidence_by_id)
         if result.source_reference_id not in source_by_id:
             raise IntegrityError(
                 f"build result references unknown source {result.source_reference_id}"
             )
         if result.document_id is not None and result.document_id not in document_by_id:
             raise IntegrityError(f"build result references unknown document {result.document_id}")
+    if data.historical_decisions > len(data.review_decisions) or (
+        data.historical_decisions and data.migrated_from != "1.0"
+    ):
+        raise IntegrityError("invalid historical checkpoint")
     try:
-        ReviewEngine().effective_decisions(data.review_decisions)
+        ReviewEngine().effective_decisions(data.review_decisions[: data.historical_decisions])
+        ReviewEngine().effective_decisions(data.review_decisions[data.historical_decisions :])
     except ReviewDecisionError as error:
         raise IntegrityError("saved review decision log is invalid") from error
 
@@ -500,6 +585,34 @@ def _enforce_json_nesting(text: str) -> None:
                 depth = 0
 
 
+def _require_lineage(data: CaseData) -> None:
+    if not data.parent_revision:
+        return
+    members: set[tuple[str, str, str]] = set()
+    for link in data.lineage:
+        old, new = len(link.previous), len(link.current)
+        valid = {
+            "added": old == 0 and new > 0,
+            "removed": new == 0 and old > 0,
+            "unchanged": old == new == 1 and link.previous == link.current,
+            "replaced": old == new == 1,
+            "merged": old > 1 and new == 1,
+            "split": new > 1 and old == 1,
+            "ambiguous": min(old, new) >= 1 and max(old, new) > 1,
+        }
+        if not valid.get(link.relation):
+            raise IntegrityError("lineage relation does not match its members")
+        for side, ids in (("previous", link.previous), ("current", link.current)):
+            for identifier in ids:
+                member = (link.kind, side, identifier)
+                if not identifier or member in members:
+                    raise IntegrityError("missing or duplicate lineage member")
+                members.add(member)
+    documents = {key for kind, side, key in members if kind == "document" and side == "current"}
+    if documents != {doc.id for doc in data.documents}:
+        raise IntegrityError("lineage does not match the revised documents")
+
+
 def _enforce_record_budget(payload: Mapping[str, object]) -> None:
     count = 0
 
@@ -519,6 +632,7 @@ def _enforce_record_budget(payload: Mapping[str, object]) -> None:
         "source_references",
         "documents",
         "evidence_spans",
+        "source_times",
         "mentions",
         "claims",
         "entities",
@@ -526,9 +640,27 @@ def _enforce_record_budget(payload: Mapping[str, object]) -> None:
         "relationships",
         "review_items",
         "review_decisions",
+        "lineage",
+        "transfers",
     )
     collections = {name: add_collection(payload.get(name)) for name in top_level_names}
 
+    for link in collections["lineage"]:
+        if isinstance(link, dict):
+            ends = cast("dict[str, object]", link)
+            add_collection(ends.get("previous"))
+            add_collection(ends.get("current"))
+    for transfer in collections["transfers"]:
+        if isinstance(transfer, dict):
+            add_collection(cast("dict[str, object]", transfer).get("previous_targets"))
+    for decision in collections["review_decisions"]:
+        if isinstance(decision, dict):
+            body = cast("dict[str, object]", decision).get("payload")
+            if isinstance(body, dict):
+                for draft in add_collection(cast("dict[str, object]", body).get("drafts")):
+                    if isinstance(draft, dict):
+                        add_collection(cast("dict[str, object]", draft).get("participants"))
+                        add_collection(cast("dict[str, object]", draft).get("temporal"))
     for document in collections["documents"]:
         if isinstance(document, dict):
             record = cast("dict[str, object]", document)
@@ -562,12 +694,19 @@ def _enforce_record_budget(payload: Mapping[str, object]) -> None:
 def _require_temporal_evidence(
     label: str,
     expressions: tuple[TemporalExpression, ...],
-    evidence_by_id: Mapping[str, Any],
+    evidence_by_id: Mapping[str, EvidenceSpan],
+    documents: Mapping[str, Document],
 ) -> None:
     for expression in expressions:
         evidence_span_id = expression.evidence_span_id
         if evidence_span_id is not None and evidence_span_id not in evidence_by_id:
             raise IntegrityError(f"{label} references unknown evidence {evidence_span_id}")
+        if expression.anchor_raw_span is not None:
+            if not evidence_span_id or not expression.anchor_text:
+                raise IntegrityError(f"{label} has an ungrounded anchor")
+            doc = documents[evidence_by_id[evidence_span_id].document_id]
+            if not expression.matches_anchor(doc):
+                raise IntegrityError(f"{label} anchor does not match its document")
 
 
 def _reject_duplicate_keys(pairs: list[tuple[str, Any]]) -> dict[str, Any]:

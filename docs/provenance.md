@@ -17,11 +17,18 @@ Source-linked evidence is DocChrono's primary integrity boundary.
 Normalization never replaces the source text. It produces a separate analysis string and an
 offset map. A finding is rejected if an adapter emits an invalid or non-round-trippable span.
 
-The saved payload SHA-256 detects accidental corruption; it is not a signature and does not
-authenticate a deliberately forged case. Source re-verification and signed case envelopes are
-outside version 0.1. `save_sanitized()` is an explicit redaction export: it retains evidence
-quotes but removes document text, so quotation round-tripping cannot be re-verified from that
-artifact and it must not be treated as a full provenance-preserving case.
+The payload SHA-256 detects accidental corruption. Someone who changes a case can recompute
+it. Source authentication requires an independent process. Raw offsets count Unicode code points
+in the loader's extracted string. They need not match byte offsets in a PDF, DOCX or message.
+
+`save_sanitized()` removes full document text and replaces the offset maps. Quotations,
+paths, metadata and decisions can remain. A reader cannot verify a quote against missing text.
+Treat this copy as sensitive and see the [sharing guide](security-and-privacy.md).
+
+An exact copy has its own source reference to the same document. Reviewers can separately
+record a revision, quotation, forwarding or independent account. A later correction leaves
+the earlier evidence in place. Neither a copy count nor a source link establishes truth.
+See [source lineage](adr/0010-case-lineage.md) and [case migration](compatibility.md).
 
 ## Typed failures
 

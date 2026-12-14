@@ -1,0 +1,35 @@
+name: Feature proposal
+labels: ["type:feature"]
+description: Propose a change to DocChrono.
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Describe a representative workflow with synthetic examples. Keep credentials,
+        personal information, and confidential source material out of the issue.
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem and affected workflow
+      description: Describe the task you are trying to complete and the current behavior.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed behavior
+      description: Give a small example and describe how someone can verify the result.
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives and compatibility
+      description: List any workarounds and effects on existing callers or saved cases.
+  - type: checkboxes
+    id: privacy
+    attributes:
+      label: Safe to share
+      options:
+        - label: I have permission to share these details and removed personal, confidential and security-sensitive information.
+          required: true

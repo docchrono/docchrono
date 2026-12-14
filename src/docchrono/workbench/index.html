@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title>DocChrono · Local review</title>
+  <link rel="stylesheet" href="/style.css">
+  <script type="module" src="/app.js"></script>
+</head>
+<body>
+  <a class="skip" href="#workspace">Skip to chronology</a>
+  <header class="top">
+    <div class="brand">
+      <svg viewBox="0 0 32 32" width="30" height="30" aria-hidden="true" fill="none">
+        <path fill="currentColor" d="M3 2h15l8 8v8a10 10 0 0 0-12 12H3z"/>
+        <path d="M17 2v10h9M8 12h5M8 17h8M8 22h4" stroke="white" stroke-width="2"/>
+        <circle cx="23" cy="23" r="7.5" fill="white" stroke="currentColor" stroke-width="2.5"/>
+        <path d="M23 18v5l3 2" stroke="currentColor" stroke-width="2"/>
+      </svg>
+      DocChrono
+    </div>
+    <span id="filename">Opening case…</span>
+    <div class="actions">
+      <small id="saved" role="status"></small>
+      <button id="export" disabled>Export</button>
+      <button id="save" class="primary" disabled>Save copy</button>
+    </div>
+  </header>
+  <div id="error" role="alert" hidden>
+    <span id="message"></span>
+    <button id="recover">Download full case</button>
+    <button id="refresh">Refresh case</button>
+  </div>
+  <main id="workspace" tabindex="-1">
+    <div class="overview">
+      <h1>Case review</h1>
+      <div id="metrics" aria-label="Case summary"></div>
+    </div>
+    <p id="notice" class="warning" hidden></p>
+    <nav aria-label="Case views" id="views">
+      <button data-view="chronology" aria-current="page">Chronology</button>
+      <button data-view="queue">Review queue <span id="count"></span></button>
+      <button data-view="sources">Sources</button>
+      <button data-view="history">History</button>
+      <button data-view="changes">Changes</button>
+    </nav>
+    <div class="layout">
+      <section id="list" aria-label="Records">
+        <form id="filters" role="search" hidden>
+          <label class="wide">Participant or keyword
+            <input type="search" name="term" placeholder="Search claims" autocomplete="off">
+          </label>
+          <label>Review status<select name="status">
+            <option value="">All statuses</option><option>automatic</option><option>candidate</option>
+            <option>reviewed</option><option>rejected</option><option>superseded</option>
+          </select></label>
+          <label>Source file<input name="source" type="search" placeholder="Any source"></label>
+          <button id="more" type="button" aria-expanded="false" aria-controls="ranges">Filters</button>
+          <div id="ranges" hidden>
+            <label>From<input type="date" name="from"></label>
+            <label>Through<input type="date" name="to"></label>
+            <label>Attention<select name="attention">
+              <option value="">All claims</option><option value="pending">Pending review</option>
+              <option value="date">No resolved date</option><option value="conflict">Opposing accounts</option>
+            </select></label>
+            <button type="reset">Clear filters</button>
+            <small class="wide">Date ranges include overlapping periods. Clear dates to see undated claims.</small>
+          </div>
+        </form>
+        <div id="records" aria-live="polite"><p class="empty">Loading the case…</p></div>
+        <footer id="pages" hidden>
+          <span id="range"></span>
+          <button id="prev">Previous</button><button id="next">Next</button>
+        </footer>
+      </section>
+      <section id="reader" tabindex="-1" aria-label="Source and review controls">
+        <h2>Source context</h2>
+        <p>Select a claim to read its source.</p>
+      </section>
+    </div>
+    <footer class="foot">Local session · Review records how you read a passage. Check authenticity separately.</footer>
+  </main>
+  <dialog id="review" aria-labelledby="actionTitle">
+    <form id="decision">
+      <h2 id="actionTitle"></h2>
+      <p id="explain"></p>
+      <div id="inputs"></div>
+      <label id="reasonLabel">Review reason
+        <textarea rows="2" name="reason" maxlength="8000" placeholder="Add context for the next reader"></textarea>
+      </label>
+      <label>Reviewer name (optional)<input name="actor" maxlength="128" autocomplete="off"></label>
+      <p id="actionError" class="warning" role="alert" hidden></p>
+      <div class="actions"><button type="button" data-close>Cancel</button>
+        <button type="submit" id="submit" class="primary">Confirm</button></div>
+    </form>
+  </dialog>
+  <dialog id="disclosure" aria-labelledby="exportTitle">
+    <h2 id="exportTitle">Export chronology</h2>
+    <p>Reports include claims, source details, decisions and notes. People or projects may be identifiable.</p>
+    <label class="check"><input id="quotes" type="checkbox"> Include selected quotations</label>
+    <p id="quoteState" role="status"></p>
+    <details><summary>Review fields and omissions</summary><div id="fields"></div></details>
+    <p class="hint">Import CSV columns as text. Check permission before sharing either report.</p>
+    <div class="actions"><button data-close>Close</button><button id="csv">Download CSV</button>
+      <button id="html" class="primary">Download HTML</button></div>
+    <p class="warning" role="alert" hidden></p>
+  </dialog>
+</body>
+</html>

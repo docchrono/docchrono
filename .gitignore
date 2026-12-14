@@ -13,6 +13,15 @@ coverage.xml
 htmlcov/
 build/
 dist/
+candidate-dist/
+contract-demo/
+/opening.json
+/my-review.json
+/pilot-opening.json
+/pilot-review.json
+/review.csv
+/review.html
+/next.json
 .idea/
 .vscode/
 *.docchrono-cache/
