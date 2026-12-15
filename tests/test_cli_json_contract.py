@@ -70,3 +70,26 @@ def test_command_failure_has_no_partial_json(tmp_path: Path, command: str) -> No
     assert result.returncode == 1
     assert result.stdout == b""
     assert result.stderr.startswith(b"docchrono:")
+
+
+@pytest.mark.parametrize("command", ["diff", "revise", "export"])
+def test_missing_case_leaves_no_json_or_output(tmp_path: Path, command: str) -> None:
+    source = tmp_path / "source.txt"
+    source.write_text("Jordan Ellis approved Contract #428.", encoding="utf-8")
+    valid = tmp_path / "valid.json"
+    missing = tmp_path / "missing.json"
+    revised = tmp_path / "next.json"
+    report = tmp_path / "report.csv"
+    build = run_cli("build", source, "--output", valid)
+    assert build.returncode == 0, build.stderr
+    args: dict[str, tuple[Path | str, ...]] = {
+        "diff": (valid, missing),
+        "revise": (missing, source, "-o", revised),
+        "export": (missing, "-o", report),
+    }
+    result = run_cli(command, *args[command])
+    assert result.returncode == 1
+    assert result.stdout == b""
+    assert result.stderr.startswith(b"docchrono:")
+    assert not revised.exists()
+    assert not report.exists()
